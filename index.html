@@ -2,7 +2,7 @@
 <html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>KitabuSwap · CBE Textbook Exchange &amp; Barter</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -44,10 +44,18 @@
     }
 
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    html {
+      scroll-behavior: smooth;
+      overflow-x: clip;
+      -webkit-text-size-adjust: 100%;
+    }
 
     body {
       margin: 0;
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
       background-color: var(--bg);
       color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -128,19 +136,25 @@
 
     .field-input {
       width: 100%;
+      min-width: 0;
       background-color: var(--surface);
       color: var(--ink);
       border: 1px solid var(--border);
       padding: 10px 12px;
-      font-size: 14px;
+      font-size: 16px;
       outline: none;
       transition: border-color 0.16s ease;
+    }
+    @media (min-width: 640px) {
+      .field-input { font-size: 14px; }
     }
     .field-input:focus { border-color: var(--forest); }
 
     .listing-card {
       background-color: var(--surface);
       border: 1px solid var(--border);
+      min-width: 0;
+      overflow-wrap: anywhere;
       transition: border-color 0.18s ease, background-color 0.18s ease;
     }
     .listing-card:hover {
@@ -182,11 +196,15 @@
       width: 100%;
       max-width: 460px;
       height: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      padding-bottom: max(28px, env(safe-area-inset-bottom));
       background-color: var(--surface);
       border-left: 1px solid var(--border);
       transform: translateX(100%);
       transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
     .drawer.open { transform: translateX(0); }
 
@@ -198,9 +216,17 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 12px;
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
     }
     .modal-wrap.open { display: flex; }
+    .modal-wrap > div {
+      max-height: 92vh;
+      max-height: 92dvh;
+      overflow-y: auto;
+      overflow-wrap: anywhere;
+      -webkit-overflow-scrolling: touch;
+    }
 
     .note-reader {
       position: fixed;
@@ -209,8 +235,9 @@
       background-color: var(--bg);
       color: var(--ink);
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       display: none;
-      padding-bottom: 88px;
+      padding-bottom: max(88px, env(safe-area-inset-bottom));
     }
     .note-reader.open { display: block; }
     .note-reader hr {
@@ -222,12 +249,14 @@
     /* Toast */
     .toast {
       position: fixed;
-      bottom: 22px;
-      right: 22px;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      left: 16px;
+      right: 16px;
       z-index: 100;
       background-color: var(--ink);
       color: var(--bg);
-      padding: 11px 18px;
+      padding: 11px 16px;
+      text-align: center;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 11px;
       letter-spacing: 0.1em;
@@ -237,6 +266,14 @@
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
     }
+    @media (min-width: 640px) {
+      .toast {
+        left: auto;
+        right: 22px;
+        bottom: 22px;
+        text-align: left;
+      }
+    }
     .toast.show { opacity: 1; transform: translateY(0); }
     .toast.error { background-color: var(--danger); color: #ffffff; }
   </style>
@@ -245,46 +282,46 @@
 
   <!-- ==================== 1. STICKY MINIMAL HEADER ==================== -->
   <header class="sticky top-0 z-40 hairline-b" style="background-color: var(--bg);">
-    <div class="max-w-6xl mx-auto px-5 sm:px-8 h-14 flex items-center justify-between gap-3">
-      <a href="#top" class="mono text-[11px] sm:text-xs font-semibold tracking-[0.15em] uppercase flex items-center gap-2 shrink-0">
+    <div class="max-w-6xl mx-auto px-4 sm:px-8 h-14 flex items-center justify-between gap-2">
+      <a href="#top" class="mono text-[11px] sm:text-xs font-semibold tracking-[0.15em] uppercase flex items-center gap-1.5 sm:gap-2 shrink-0">
         <span style="color: var(--forest);">&bull;</span>
         <span>KITABUSWAP</span>
       </a>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button
           id="themeToggle"
           type="button"
-          class="btn-ghost mono text-[10px] sm:text-[11px] uppercase tracking-[0.12em] px-3 py-1.5 rounded-full"
+          class="btn-ghost mono text-[10px] sm:text-[11px] uppercase tracking-[0.12em] px-2.5 sm:px-3 py-1.5 rounded-full"
           aria-label="Toggle dark or light theme"
         >
           Dark
         </button>
 
         <!-- Signed-out header controls -->
-        <div id="headerGuestControls" class="flex items-center gap-2">
+        <div id="headerGuestControls" class="flex items-center gap-1.5 sm:gap-2">
           <button
             id="headerSignInBtn"
             type="button"
-            class="btn-primary mono text-[10px] sm:text-[11px] uppercase tracking-[0.12em] px-3.5 py-1.5 rounded-full"
+            class="btn-primary mono text-[10px] sm:text-[11px] uppercase tracking-[0.12em] px-3 sm:px-3.5 py-1.5 rounded-full"
           >
             Sign In
           </button>
         </div>
 
-        <!-- Signed-in header controls -->
+        <!-- Signed-in header controls (desktop/tablet) -->
         <div id="headerUserControls" class="hidden items-center gap-2">
           <button
             id="headerAdminBtn"
             type="button"
             class="btn-admin mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.12em] px-3.5 py-1.5 rounded-full hidden"
           >
-            Admin<span class="hidden sm:inline"> Dashboard</span>
+            Admin<span class="hidden md:inline"> Dashboard</span>
           </button>
           <button
             id="headerProposalsBtn"
             type="button"
-            class="btn-ghost mono text-[10px] sm:text-[11px] uppercase tracking-[0.12em] px-3 py-1.5 rounded-full inline-flex items-center gap-1.5"
+            class="btn-ghost mono text-[10px] sm:text-[11px] uppercase tracking-[0.12em] px-3 py-1.5 rounded-full hidden sm:inline-flex items-center gap-1.5"
           >
             <span>Proposals</span>
             <span id="headerProposalsBadge" class="hidden px-1.5 py-0.5 rounded-full text-[9px] font-semibold" style="background: var(--clay); color: #ffffff;">0</span>
@@ -298,7 +335,7 @@
           </button>
           <span
             id="headerUserPill"
-            class="hairline px-2.5 py-1 rounded-full mono text-[10px] uppercase tracking-[0.08em] inline-flex items-center gap-1.5"
+            class="hairline px-2.5 py-1 rounded-full mono text-[10px] uppercase tracking-[0.08em] hidden sm:inline-flex items-center gap-1.5"
           >
             <span id="headerAvatar" class="w-4 h-4 rounded-full text-[9px] font-bold flex items-center justify-center shrink-0" style="background: var(--forest); color: var(--forest-ink);">U</span>
             <span id="headerUserName" class="hidden md:inline max-w-[110px] truncate">Parent</span>
@@ -315,12 +352,24 @@
         <button
           id="menuBtn"
           type="button"
-          class="btn-ghost mono text-[10px] sm:text-[11px] uppercase tracking-[0.12em] px-3 py-1.5 rounded-full"
+          class="btn-ghost mono text-[10px] sm:text-[11px] uppercase tracking-[0.12em] px-2.5 sm:px-3 py-1.5 rounded-full inline-flex items-center gap-1.5"
           aria-label="Open navigation menu"
         >
-          Menu
+          <span>Menu</span>
+          <span id="menuBtnBadge" class="hidden sm:hidden px-1.5 py-0.5 rounded-full text-[9px] font-semibold" style="background: var(--clay); color: #ffffff;">0</span>
         </button>
       </div>
+    </div>
+
+    <!-- Mobile signed-in quick bar (prevents header overflow on narrow phones) -->
+    <div id="mobileQuickBar" class="hidden sm:hidden hairline-t px-4 py-2 flex flex-wrap items-center gap-2" style="background-color: var(--surface);">
+      <button id="mobileListBtn" type="button" class="btn-primary mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5 rounded-full">List Books</button>
+      <button id="mobileProposalsBtn" type="button" class="btn-ghost mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5 rounded-full inline-flex items-center gap-1.5">
+        <span>Proposals</span>
+        <span id="mobileProposalsBadge" class="hidden px-1.5 py-0.5 rounded-full text-[9px] font-semibold" style="background: var(--clay); color: #ffffff;">0</span>
+      </button>
+      <button id="mobileAdminBtn" type="button" class="hidden btn-admin mono text-[10px] font-semibold uppercase tracking-[0.1em] px-3 py-1.5 rounded-full">Admin</button>
+      <button id="mobileSignOutBtn" type="button" class="btn-ghost mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5 rounded-full ml-auto">Sign Out</button>
     </div>
   </header>
 
@@ -382,18 +431,18 @@
     </div>
   </aside>
 
-  <main id="top" class="max-w-6xl mx-auto px-5 sm:px-8">
+  <main id="top" class="max-w-6xl mx-auto px-4 sm:px-8">
 
     <!-- ==================== 2. HERO SECTION ==================== -->
-    <section class="py-12 sm:py-16 lg:py-20 hairline-b">
-      <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-        <div class="lg:col-span-6 space-y-6">
+    <section class="py-8 sm:py-16 lg:py-20 hairline-b">
+      <div class="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        <div class="lg:col-span-6 space-y-5 sm:space-y-6">
           <div class="mono text-[10px] sm:text-[11px] uppercase tracking-[0.16em] muted flex items-center gap-2.5">
             <span class="live-dot"></span>
             <span>KENYA &middot; CBE TEXTBOOK EXCHANGE</span>
           </div>
 
-          <h1 class="serif text-5xl sm:text-6xl leading-[1.06] tracking-tight">
+          <h1 class="serif text-4xl sm:text-5xl lg:text-6xl leading-[1.06] tracking-tight">
             Swap textbooks. <em class="italic" style="color: var(--forest);">Skip the full retail price.</em>
           </h1>
 
@@ -678,7 +727,7 @@
     </div>
 
     <form id="listBookForm" class="mt-5 space-y-3.5">
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">County</label>
           <select id="lbCounty" class="field-input"></select>
@@ -690,7 +739,7 @@
       </div>
 
       <div class="pt-2 hairline-t mono text-[10px] uppercase tracking-[0.14em]" style="color: var(--forest);">Shared Details &mdash; Applied to All Books</div>
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">Have Grade</label>
           <select id="lbHaveGrade" class="field-input">
@@ -730,7 +779,7 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">Trade Mode</label>
           <select id="lbTradeMode" class="field-input">
@@ -830,7 +879,7 @@
       <h3 id="detailTitle" class="serif text-3xl leading-snug pr-16"></h3>
       <p id="detailMeta" class="mono text-[11px] uppercase tracking-[0.1em] muted mt-1"></p>
 
-      <div class="grid grid-cols-2 gap-3 my-5 p-4 subtle hairline">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-5 p-4 subtle hairline">
         <div>
           <span class="mono text-[10px] uppercase tracking-[0.12em] block" style="color: var(--forest);">HAVE</span>
           <span id="detailHave" class="text-sm font-medium block mt-0.5"></span>
@@ -845,7 +894,7 @@
 
       <form id="proposalForm" class="pt-4 hairline-t space-y-3">
         <div id="proposalFormTitle" class="mono text-[10px] uppercase tracking-[0.14em] muted">Send Swap / Buy Proposal</div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <input id="propPhone" type="tel" required placeholder="WhatsApp / Phone (07...)" class="field-input" />
           <input id="propCash" type="number" min="0" step="50" value="0" placeholder="Cash top-up (KES)" class="field-input" />
         </div>
@@ -1181,10 +1230,12 @@
       const menuAuthLabel = document.getElementById("menuAuthLabel");
       const menuProposalsBtn = document.getElementById("menuProposalsBtn");
 
+      const mobileQuickBar = document.getElementById("mobileQuickBar");
       if (user) {
         guestEl.classList.add("hidden");
         userEl.classList.remove("hidden");
         userEl.classList.add("flex");
+        mobileQuickBar.classList.remove("hidden");
         menuProposalsBtn.classList.remove("hidden");
         const name = user.displayName || user.email?.split("@")[0] || "Parent";
         document.getElementById("headerUserName").textContent = name.split(" ")[0];
@@ -1194,6 +1245,7 @@
         guestEl.classList.remove("hidden");
         userEl.classList.add("hidden");
         userEl.classList.remove("flex");
+        mobileQuickBar.classList.add("hidden");
         menuProposalsBtn.classList.add("hidden");
         menuAuthLabel.textContent = "Sign In / Join";
       }
@@ -1201,7 +1253,10 @@
     }
 
     function updateAdminControls() {
-      document.getElementById("headerAdminBtn").classList.toggle("hidden", !isAdmin);
+      const headerAdminBtn = document.getElementById("headerAdminBtn");
+      headerAdminBtn.classList.add("hidden");
+      headerAdminBtn.classList.toggle("sm:inline-flex", isAdmin);
+      document.getElementById("mobileAdminBtn").classList.toggle("hidden", !isAdmin);
       document.getElementById("menuAdminBtn").classList.toggle("hidden", !isAdmin);
     }
 
@@ -1711,7 +1766,7 @@
           <span data-row-label class="mono text-[10px] uppercase tracking-[0.12em] muted">Book</span>
           <button type="button" data-row-remove class="hidden mono text-[10px] uppercase tracking-[0.1em] cursor-pointer" style="color: var(--danger);">Remove</button>
         </div>
-        <div class="grid grid-cols-2 gap-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label class="block mono text-[9px] uppercase tracking-[0.1em] muted mb-1">Have Subject</label>
             <select data-field="haveSubject" required class="field-input"></select>
@@ -1721,7 +1776,7 @@
             <input data-field="publisher" type="text" required placeholder="e.g. Mentor" value="${escapeHtml(defaultPublisher)}" class="field-input" />
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div data-wrap="wantSubject">
             <label class="block mono text-[9px] uppercase tracking-[0.1em] muted mb-1">Want Subject</label>
             <select data-field="wantSubject" class="field-input"></select>
@@ -2186,7 +2241,12 @@
       const pendingCount = receivedProposals.filter(p => normalizeProposalStatus(p.status) === "pending").length;
       document.getElementById("receivedCount").textContent = receivedProposals.length;
       document.getElementById("sentCount").textContent = sentProposals.length;
-      [headerProposalsBadge, menuProposalsBadge].forEach(el => {
+      [
+        headerProposalsBadge,
+        menuProposalsBadge,
+        document.getElementById("mobileProposalsBadge"),
+        document.getElementById("menuBtnBadge")
+      ].forEach(el => {
         if (!el) return;
         el.textContent = pendingCount;
         el.classList.toggle("hidden", pendingCount === 0);
@@ -2582,7 +2642,11 @@
     }
 
     document.getElementById("headerAdminBtn").addEventListener("click", window.openAdminDashboard);
+    document.getElementById("mobileAdminBtn").addEventListener("click", window.openAdminDashboard);
     document.getElementById("menuAdminBtn").addEventListener("click", window.openAdminDashboard);
+    document.getElementById("mobileListBtn").addEventListener("click", openListDrawer);
+    document.getElementById("mobileProposalsBtn").addEventListener("click", () => window.openProposalsDrawer("received"));
+    document.getElementById("mobileSignOutBtn").addEventListener("click", handleSignOut);
     document.getElementById("closeAdminDashboard").addEventListener("click", closeAdminDashboard);
     document.getElementById("adminRefreshBtn").addEventListener("click", refreshAdminDashboard);
     adminListingsRows.addEventListener("click", async event => {
@@ -2639,34 +2703,42 @@
       ctx.clearRect(0, 0, w, h);
       animT = (animT + 0.01) % 1;
 
-      const lx = w * 0.24;
-      const rx = w * 0.76;
-      const cy = h * 0.56;
+      const bw = Math.max(88, Math.min(126, w * 0.36));
+      const bh = 34;
+      const halfW = bw / 2;
+      const pad = Math.max(12, w * 0.05);
+      const lx = pad + halfW;
+      const rx = w - pad - halfW;
+      const cy = h * 0.58;
+      const startX = lx + halfW;
+      const endX = rx - halfW;
+
       ctx.strokeStyle = accent;
       ctx.lineWidth = 1.4;
       ctx.setLineDash([4, 4]);
       ctx.beginPath();
-      ctx.moveTo(lx + 54, cy);
-      ctx.lineTo(rx - 54, cy);
+      ctx.moveTo(startX, cy);
+      ctx.lineTo(endX, cy);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      const dx = lx + 54 + (rx - lx - 108) * animT;
-      ctx.fillStyle = accent;
-      ctx.beginPath();
-      ctx.arc(dx, cy, 4.5, 0, Math.PI * 2);
-      ctx.fill();
+      if (endX > startX + 8) {
+        const dx = startX + (endX - startX) * animT;
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.arc(dx, cy, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
+      const fontSize = w < 300 ? 8.5 : 9.5;
       function drawNode(x, y, label, borderCol) {
-        const bw = Math.min(126, w * 0.34);
-        const bh = 36;
         ctx.fillStyle = surface;
-        ctx.fillRect(x - bw / 2, y - bh / 2, bw, bh);
+        ctx.fillRect(x - halfW, y - bh / 2, bw, bh);
         ctx.strokeStyle = borderCol;
         ctx.lineWidth = 1.25;
-        ctx.strokeRect(x - bw / 2, y - bh / 2, bw, bh);
+        ctx.strokeRect(x - halfW, y - bh / 2, bw, bh);
         ctx.fillStyle = ink;
-        ctx.font = "600 9.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.font = `600 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(label, x, y);
@@ -2674,7 +2746,7 @@
 
       drawNode(lx, cy, "HAVE BOOK", forest);
       drawNode(rx, cy, "WANTED BOOK", forest);
-      drawNode(w * 0.5, cy - 58, "LIVE LISTINGS", accent);
+      drawNode(w * 0.5, cy - Math.min(62, h * 0.32), "LIVE LISTINGS", accent);
 
       requestAnimationFrame(drawViz);
     }
