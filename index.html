@@ -263,6 +263,13 @@
         <!-- Signed-in header controls -->
         <div id="headerUserControls" class="hidden items-center gap-2">
           <button
+            id="headerAdminBtn"
+            type="button"
+            class="btn-ghost mono text-[10px] sm:text-[11px] uppercase tracking-[0.12em] px-3 py-1.5 rounded-full hidden"
+          >
+            Admin
+          </button>
+          <button
             id="headerListBtn"
             type="button"
             class="btn-primary mono text-[10px] sm:text-[11px] uppercase tracking-[0.12em] px-3 py-1.5 rounded-full hidden sm:inline-flex"
@@ -324,8 +331,12 @@
           <span class="flex items-baseline gap-4"><span class="mono text-xs muted">03</span><span class="text-xl">List Your Books</span></span>
           <span class="mono muted">&rarr;</span>
         </button>
+        <button id="menuAdminBtn" type="button" class="hidden w-full text-left flex items-center justify-between py-4 hairline-b hover:opacity-70 cursor-pointer">
+          <span class="flex items-baseline gap-4"><span class="mono text-xs muted">04</span><span class="text-xl">Admin Dashboard</span></span>
+          <span class="mono muted">&rarr;</span>
+        </button>
         <button id="menuAuthBtn" type="button" class="w-full text-left flex items-center justify-between py-4 hairline-b hover:opacity-70 cursor-pointer">
-          <span class="flex items-baseline gap-4"><span class="mono text-xs muted">04</span><span id="menuAuthLabel" class="text-xl">Sign In / Join</span></span>
+          <span class="flex items-baseline gap-4"><span class="mono text-xs muted">05</span><span id="menuAuthLabel" class="text-xl">Sign In / Join</span></span>
           <span class="mono muted">&rarr;</span>
         </button>
       </nav>
@@ -372,30 +383,18 @@
         <!-- 3. FIG. 01 · LIVE BARTER MATCHER -->
         <div class="lg:col-span-6 surface hairline">
           <div class="px-4 py-3 hairline-b flex items-center justify-between mono text-[10px] uppercase tracking-[0.15em] muted">
-            <span>FIG. 01 &middot; LIVE BARTER MATCHER</span>
-            <span id="vizBadge" style="color: var(--forest);">DIRECT 2-WAY SWAP</span>
+            <span>FIG. 01 &middot; LIVE LISTINGS FLOW</span>
+            <span id="vizBadge" style="color: var(--forest);">FIRESTORE DATA</span>
           </div>
 
           <div class="p-5 space-y-4">
-            <div class="flex flex-wrap gap-2">
-              <button type="button" data-viz="swap" class="viz-btn badge-forest mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5 rounded-full cursor-pointer">
-                2-Way Swap
-              </button>
-              <button type="button" data-viz="proximity" class="viz-btn badge-neutral mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5 rounded-full cursor-pointer">
-                Bamburi &harr; Nyali
-              </button>
-              <button type="button" data-viz="savings" class="viz-btn badge-neutral mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5 rounded-full cursor-pointer">
-                Est. Savings
-              </button>
-            </div>
-
             <div class="hairline subtle">
-              <canvas id="barterCanvas" class="w-full h-56 block" aria-label="Interactive diagram of a 2-way textbook barter match"></canvas>
+              <canvas id="barterCanvas" class="w-full h-56 block" aria-label="Diagram of textbook listings loaded from Firestore"></canvas>
             </div>
 
             <div id="vizFooter" class="flex flex-wrap items-center justify-between gap-2 mono text-[10px] uppercase tracking-[0.1em] muted">
-              <span>Grade 7 Math &harr; Grade 8 Science</span>
-              <span style="color: var(--forest);">Est. Saved: KES 1,980</span>
+              <span>Live textbook listings</span>
+              <span style="color: var(--forest);">Waiting for Firestore</span>
             </div>
           </div>
         </div>
@@ -529,9 +528,9 @@
         <div>
           <div class="mono text-[10px] uppercase tracking-[0.16em] muted mb-3">LEGAL</div>
           <ul class="space-y-2 text-sm">
-            <li><button type="button" onclick="openGuide('g1')" class="hover:underline cursor-pointer">Edition Policy</button></li>
-            <li><button type="button" onclick="openGuide('g2')" class="hover:underline cursor-pointer">Safe Meetups</button></li>
-            <li><button type="button" onclick="openGuide('g3')" class="hover:underline cursor-pointer">Privacy Notice</button></li>
+            <li><a href="#guides" class="hover:underline">Edition Policy</a></li>
+            <li><a href="#guides" class="hover:underline">Safe Meetups</a></li>
+            <li><a href="#guides" class="hover:underline">Privacy Notice</a></li>
           </ul>
         </div>
       </div>
@@ -775,6 +774,45 @@
     <article id="noteReaderBody" class="max-w-2xl mx-auto px-6 pt-12"></article>
   </div>
 
+  <!-- ==================== ADMIN DASHBOARD (ADMIN ROLE ONLY) ==================== -->
+  <div id="adminDashboard" class="note-reader" aria-hidden="true">
+    <header class="sticky top-0 z-10 px-5 sm:px-8 py-4 hairline-b flex items-center justify-between gap-4" style="background-color: var(--bg);">
+      <div>
+        <div class="mono text-[10px] uppercase tracking-[0.14em] muted">KitabuSwap · Administration</div>
+        <h1 class="serif text-2xl">Dashboard</h1>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="adminRefreshBtn" type="button" class="btn-ghost mono text-[10px] uppercase tracking-[0.12em] px-3.5 py-1.5 rounded-full">Refresh</button>
+        <button id="closeAdminDashboard" type="button" class="btn-ghost mono text-[10px] uppercase tracking-[0.12em] px-3.5 py-1.5 rounded-full">Close &times;</button>
+      </div>
+    </header>
+    <main class="max-w-6xl mx-auto px-5 sm:px-8 py-8 sm:py-12">
+      <p id="adminDashboardStatus" class="mono text-[11px] uppercase tracking-[0.12em] muted mb-6" role="status">Loading database records...</p>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-10">
+        <div class="surface hairline p-4"><div class="mono text-[10px] uppercase tracking-[0.12em] muted">Listings</div><div id="adminListingCount" class="serif text-3xl mt-1">—</div></div>
+        <div class="surface hairline p-4"><div class="mono text-[10px] uppercase tracking-[0.12em] muted">Proposals</div><div id="adminProposalCount" class="serif text-3xl mt-1">—</div></div>
+        <div class="surface hairline p-4"><div class="mono text-[10px] uppercase tracking-[0.12em] muted">Guides</div><div id="adminGuideCount" class="serif text-3xl mt-1">—</div></div>
+        <div class="surface hairline p-4"><div class="mono text-[10px] uppercase tracking-[0.12em] muted">Accounts</div><div id="adminUserCount" class="serif text-3xl mt-1">—</div></div>
+      </div>
+      <section class="mb-10">
+        <div class="flex items-end justify-between gap-3 mb-3"><h2 class="serif text-3xl">Listings</h2><span class="mono text-[10px] uppercase muted">Firestore · listings</span></div>
+        <div class="surface hairline overflow-x-auto"><table class="w-full text-left text-sm"><thead class="mono text-[10px] uppercase tracking-[0.1em] muted hairline-b"><tr><th class="p-3">Book</th><th class="p-3">Location</th><th class="p-3">Owner</th><th class="p-3">Action</th></tr></thead><tbody id="adminListingsRows"></tbody></table></div>
+      </section>
+      <section class="mb-10">
+        <div class="flex items-end justify-between gap-3 mb-3"><h2 class="serif text-3xl">Swap proposals</h2><span class="mono text-[10px] uppercase muted">Firestore · proposals</span></div>
+        <div class="surface hairline overflow-x-auto"><table class="w-full text-left text-sm"><thead class="mono text-[10px] uppercase tracking-[0.1em] muted hairline-b"><tr><th class="p-3">Listing</th><th class="p-3">From</th><th class="p-3">Message</th><th class="p-3">Cash top-up</th></tr></thead><tbody id="adminProposalsRows"></tbody></table></div>
+      </section>
+      <section class="mb-10">
+        <div class="flex items-end justify-between gap-3 mb-3"><h2 class="serif text-3xl">Parent accounts</h2><span class="mono text-[10px] uppercase muted">Firestore · users</span></div>
+        <div class="surface hairline overflow-x-auto"><table class="w-full text-left text-sm"><thead class="mono text-[10px] uppercase tracking-[0.1em] muted hairline-b"><tr><th class="p-3">Name</th><th class="p-3">Email</th><th class="p-3">Account ID</th></tr></thead><tbody id="adminUsersRows"></tbody></table></div>
+      </section>
+      <section>
+        <div class="flex items-end justify-between gap-3 mb-3"><h2 class="serif text-3xl">Guides</h2><span class="mono text-[10px] uppercase muted">Firestore · guides</span></div>
+        <div class="surface hairline overflow-x-auto"><table class="w-full text-left text-sm"><thead class="mono text-[10px] uppercase tracking-[0.1em] muted hairline-b"><tr><th class="p-3">Title</th><th class="p-3">Category</th><th class="p-3">Published</th></tr></thead><tbody id="adminGuidesRows"></tbody></table></div>
+      </section>
+    </main>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite">Notice</div>
 
@@ -795,6 +833,8 @@
       getFirestore,
       collection,
       doc,
+      getDoc,
+      getDocs,
       setDoc,
       addDoc,
       deleteDoc,
@@ -828,99 +868,13 @@
       console.error("Firebase init failed:", err);
     }
 
-    // Demo fallback listings (shown only when Firestore is empty or unreachable)
-    const DEMO_LISTINGS = [
-      {
-        id: "demo-1",
-        ownerId: "demo-a",
-        ownerName: "Amina Hassan",
-        county: "Mombasa",
-        town: "Bamburi",
-        haveGrade: "Grade 7",
-        haveSubject: "Mathematics",
-        havePublisher: "Mentor",
-        wantGrade: "Grade 8",
-        wantSubject: "Integrated Science",
-        condition: "Like New",
-        tradeMode: "BARTER",
-        price: 0,
-        notes: "Clean cover, no pen markings. Happy to meet near City Mall Nyali or Bamburi Stage.",
-        isDemo: true
-      },
-      {
-        id: "demo-2",
-        ownerId: "demo-b",
-        ownerName: "Hassan Omar",
-        county: "Mombasa",
-        town: "Nyali",
-        haveGrade: "Grade 8",
-        haveSubject: "Integrated Science",
-        havePublisher: "Oxford",
-        wantGrade: "Grade 7",
-        wantSubject: "Mathematics",
-        condition: "Good",
-        tradeMode: "TOPUP",
-        price: 200,
-        notes: "Complete pages, lightly used last term.",
-        isDemo: true
-      },
-      {
-        id: "demo-3",
-        ownerId: "demo-c",
-        ownerName: "Faith Njeri",
-        county: "Nairobi",
-        town: "Westlands",
-        haveGrade: "Grade 9",
-        haveSubject: "Kiswahili",
-        havePublisher: "Longhorn",
-        wantGrade: "Any / Cash Only",
-        wantSubject: "",
-        condition: "Like New",
-        tradeMode: "SELL",
-        price: 650,
-        notes: "KICD approved edition in great condition.",
-        isDemo: true
-      },
-      {
-        id: "demo-4",
-        ownerId: "demo-d",
-        ownerName: "Peter Kamau",
-        county: "Nakuru",
-        town: "Milimani",
-        haveGrade: "Grade 10",
-        haveSubject: "Biology",
-        havePublisher: "KLB",
-        wantGrade: "Grade 10",
-        wantSubject: "Chemistry",
-        condition: "Good",
-        tradeMode: "BARTER",
-        price: 0,
-        notes: "Direct swap preferred around Nakuru CBD or Milimani.",
-        isDemo: true
-      },
-      {
-        id: "demo-5",
-        ownerId: "demo-e",
-        ownerName: "Grace Wanjiku",
-        county: "Kisumu",
-        town: "Milimani",
-        haveGrade: "Grade 6",
-        haveSubject: "English",
-        havePublisher: "Moran",
-        wantGrade: "Grade 7",
-        wantSubject: "Social Studies",
-        condition: "Gently Used",
-        tradeMode: "TOPUP",
-        price: 150,
-        notes: "All chapters intact with tidy notes.",
-        isDemo: true
-      }
-    ];
-
     // App State
     let currentUser = null;
-    let listings = [...DEMO_LISTINGS];
-    let usingDemoFallback = true;
+    let isAdmin = false;
+    let listings = [];
+    let listingLoadError = false;
+    let guides = [];
+    let guidesLoadError = false;
     let activeListing = null;
 
     // Elements
@@ -941,6 +895,16 @@
       toastEl.classList.add("show");
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2800);
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
     }
 
     // Theme toggle persisted via data-theme="light|dark" in localStorage
@@ -1111,13 +1075,34 @@
       renderListings();
     }
 
+    function updateAdminControls() {
+      document.getElementById("headerAdminBtn").classList.toggle("hidden", !isAdmin);
+      document.getElementById("menuAdminBtn").classList.toggle("hidden", !isAdmin);
+    }
+
     // Firebase Auth Actions
     if (auth) {
-      onAuthStateChanged(auth, (user) => {
+      onAuthStateChanged(auth, async (user) => {
         currentUser = user;
+        isAdmin = false;
+        if (!user) closeAdminDashboard();
         updateHeaderAuth(user);
+        updateAdminControls();
         if (user) saveUserProfile(user);
+        if (user && db) {
+          try {
+            const adminRecord = await getDoc(doc(db, "admins", user.uid));
+            if (auth.currentUser?.uid === user.uid) {
+              isAdmin = adminRecord.exists() && adminRecord.data().enabled === true;
+            }
+          } catch (err) {
+            console.warn("Admin access check failed:", err.message);
+          }
+        }
+        if (auth.currentUser?.uid === user?.uid) updateAdminControls();
       });
+    } else {
+      updateAdminControls();
     }
 
     document.getElementById("googleSignInBtn").addEventListener("click", async () => {
@@ -1207,25 +1192,23 @@
         (snapshot) => {
           const remote = [];
           snapshot.forEach(d => remote.push({ id: d.id, ...d.data() }));
-          if (remote.length > 0) {
-            listings = remote;
-            usingDemoFallback = false;
-            dbStatus.innerHTML = `<span class="live-dot"></span> Live Firestore (${remote.length})`;
-          } else {
-            listings = [...DEMO_LISTINGS];
-            usingDemoFallback = true;
-            dbStatus.innerHTML = `<span class="live-dot"></span> Demo Samples (Sign in to post first live book)`;
-          }
+          listings = remote;
+          listingLoadError = false;
+          dbStatus.innerHTML = `<span class="live-dot"></span> Live Firestore (${remote.length})`;
           renderListings();
         },
         (err) => {
-          console.warn("Firestore snapshot fallback:", err.message);
-          listings = [...DEMO_LISTINGS];
-          usingDemoFallback = true;
-          dbStatus.textContent = "Demo Samples (Firestore offline/restricted)";
+          console.error("Firestore listings unavailable:", err.message);
+          listings = [];
+          listingLoadError = true;
+          dbStatus.textContent = "Firestore unavailable";
           renderListings();
         }
       );
+    } else {
+      dbStatus.textContent = "Firebase is not configured";
+      listingLoadError = true;
+      renderListings();
     }
 
     // Create Listing -> Firestore `listings`
@@ -1242,7 +1225,6 @@
         await addDoc(collection(db, "listings"), {
           ownerId: currentUser.uid,
           ownerName: currentUser.displayName || currentUser.email?.split("@")[0] || "Parent",
-          ownerEmail: currentUser.email || "",
           county: document.getElementById("lbCounty").value,
           town: document.getElementById("lbTown").value.trim(),
           haveGrade: document.getElementById("lbHaveGrade").value,
@@ -1283,7 +1265,7 @@
     // Trade Mode Badge helper
     function modeBadge(mode, price) {
       if (mode === "BARTER") return `<span class="badge-forest mono text-[10px] uppercase tracking-[0.08em] px-2.5 py-0.5 rounded-full">Barter Only</span>`;
-      if (mode === "TOPUP") return `<span class="badge-clay mono text-[10px] uppercase tracking-[0.08em] px-2.5 py-0.5 rounded-full">Swap + KES ${price}</span>`;
+      if (mode === "TOPUP") return `<span class="badge-clay mono text-[10px] uppercase tracking-[0.08em] px-2.5 py-0.5 rounded-full">Swap + KES ${Number(price || 0).toLocaleString()}</span>`;
       return `<span class="badge-neutral mono text-[10px] uppercase tracking-[0.08em] px-2.5 py-0.5 rounded-full">KES ${Number(price || 0).toLocaleString()}</span>`;
     }
 
@@ -1305,44 +1287,51 @@
         return true;
       });
 
-      listingCount.textContent = `${filtered.length} ${usingDemoFallback ? "Sample" : "Live"} Listing${filtered.length === 1 ? "" : "s"}`;
+      listingCount.textContent = `${filtered.length} Listing${filtered.length === 1 ? "" : "s"}`;
+      document.getElementById("vizFooter").innerHTML = `
+        <span>Live Firestore listings</span>
+        <span style="color: var(--forest);">${listings.length} recorded</span>
+      `;
 
       if (!filtered.length) {
-        listingsGrid.innerHTML = `<div class="col-span-full surface hairline p-10 text-center mono text-xs uppercase tracking-[0.12em] muted">No listings match your filters.</div>`;
+        const message = listingLoadError
+          ? "Could not load listings from Firestore. Check your connection and Firebase permissions."
+          : listings.length
+            ? "No listings match your filters."
+            : "No textbook listings have been published yet. Sign in to add the first listing.";
+        listingsGrid.innerHTML = `<div class="col-span-full surface hairline p-10 text-center mono text-xs uppercase tracking-[0.12em] muted">${message}</div>`;
         return;
       }
 
       listingsGrid.innerHTML = filtered.map(item => {
-        const isOwner = currentUser && !item.isDemo && item.ownerId === currentUser.uid;
+        const isOwner = currentUser && item.ownerId === currentUser.uid;
         return `
           <article class="listing-card p-5 flex flex-col justify-between gap-4">
             <div>
               <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <span class="mono text-[10px] uppercase tracking-[0.12em] muted">${item.town}, ${item.county}</span>
+                <span class="mono text-[10px] uppercase tracking-[0.12em] muted">${escapeHtml(item.town)}, ${escapeHtml(item.county)}</span>
                 ${modeBadge(item.tradeMode, item.price)}
               </div>
 
-              ${item.isDemo ? `<span class="inline-block mb-2 mono text-[9px] uppercase tracking-[0.12em] badge-neutral px-2 py-0.5">Demo Sample</span>` : ""}
-
               <div class="space-y-2.5 my-2">
                 <div class="p-3 subtle hairline">
-                  <span class="mono text-[9px] uppercase tracking-[0.14em] block" style="color: var(--forest);">HAVE &middot; ${item.condition}</span>
-                  <div class="serif text-xl leading-snug mt-0.5">${item.haveGrade} ${item.haveSubject}</div>
-                  <div class="mono text-[10px] uppercase muted mt-0.5">${item.havePublisher}</div>
+                  <span class="mono text-[9px] uppercase tracking-[0.14em] block" style="color: var(--forest);">HAVE &middot; ${escapeHtml(item.condition)}</span>
+                  <div class="serif text-xl leading-snug mt-0.5">${escapeHtml(item.haveGrade)} ${escapeHtml(item.haveSubject)}</div>
+                  <div class="mono text-[10px] uppercase muted mt-0.5">${escapeHtml(item.havePublisher)}</div>
                 </div>
                 <div class="p-3 hairline">
                   <span class="mono text-[9px] uppercase tracking-[0.14em] block" style="color: var(--clay);">WANT</span>
-                  <div class="text-sm font-medium mt-0.5">${item.wantGrade}${item.wantSubject ? ` · ${item.wantSubject}` : ""}</div>
+                  <div class="text-sm font-medium mt-0.5">${escapeHtml(item.wantGrade)}${item.wantSubject ? ` · ${escapeHtml(item.wantSubject)}` : ""}</div>
                 </div>
               </div>
             </div>
 
             <div class="pt-3 hairline-t flex items-center justify-between gap-2">
               ${isOwner
-                ? `<button type="button" onclick="deleteListing(event, '${item.id}')" class="mono text-[10px] uppercase tracking-[0.1em] px-2.5 py-1 hairline cursor-pointer" style="color: var(--danger);">Delete</button>`
-                : `<span class="mono text-[10px] uppercase muted truncate">${item.ownerName || "Parent"}</span>`
+                ? `<button type="button" data-listing-action="delete" data-listing-id="${escapeHtml(item.id)}" class="mono text-[10px] uppercase tracking-[0.1em] px-2.5 py-1 hairline cursor-pointer" style="color: var(--danger);">Delete</button>`
+                : `<span class="mono text-[10px] uppercase muted truncate">${escapeHtml(item.ownerName || "Parent")}</span>`
               }
-              <button type="button" onclick="openDetail('${item.id}')" class="btn-ghost mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5 shrink-0">
+              <button type="button" data-listing-action="detail" data-listing-id="${escapeHtml(item.id)}" class="btn-ghost mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5 shrink-0">
                 Propose Swap &rarr;
               </button>
             </div>
@@ -1350,6 +1339,16 @@
         `;
       }).join("");
     }
+
+    listingsGrid.addEventListener("click", event => {
+      const button = event.target.closest("[data-listing-action]");
+      if (!button) return;
+      if (button.dataset.listingAction === "delete") {
+        window.deleteListing(event, button.dataset.listingId);
+      } else if (button.dataset.listingAction === "detail") {
+        window.openDetail(button.dataset.listingId);
+      }
+    });
 
     searchInput.addEventListener("input", renderListings);
     countyFilter.addEventListener("change", renderListings);
@@ -1368,7 +1367,7 @@
       const item = listings.find(l => l.id === id);
       if (!item) return;
       activeListing = item;
-      document.getElementById("detailBadges").innerHTML = `${modeBadge(item.tradeMode, item.price)} <span class="badge-neutral mono text-[10px] uppercase px-2.5 py-0.5 rounded-full">${item.condition}</span>`;
+      document.getElementById("detailBadges").innerHTML = `${modeBadge(item.tradeMode, item.price)} <span class="badge-neutral mono text-[10px] uppercase px-2.5 py-0.5 rounded-full">${escapeHtml(item.condition)}</span>`;
       document.getElementById("detailTitle").textContent = `${item.haveGrade} ${item.haveSubject}`;
       document.getElementById("detailMeta").textContent = `${item.havePublisher} · ${item.town}, ${item.county} · ${item.ownerName || "Parent"}`;
       document.getElementById("detailHave").textContent = `${item.haveGrade} ${item.haveSubject} (${item.havePublisher})`;
@@ -1421,93 +1420,69 @@
     });
 
     // Editorial Guides & Full-Screen Reader (#noteReader)
-    const GUIDES = [
-      {
-        id: "g1",
-        date: "DEC 2026",
-        category: "EDITIONS",
-        readTime: "3 MIN READ",
-        title: "Verifying KICD-approved editions before agreeing to a swap",
-        excerpt: "How to confirm publisher, strand order, and intact workbook pages during grade transitions.",
-        intro: [
-          "Every January, many Kenyan schools specify exact publishers—such as Mentor, KLB, Oxford, Moran, or Longhorn. Confirming the exact edition before traveling saves time and keeps swaps fair."
-        ],
-        sections: [
-          {
-            heading: "Check the cover and imprint page",
-            paragraphs: [
-              "Always match the subject name, grade level, and publisher listed on your child's school booklist. Flip through to verify that no key workbook pages are torn or heavily filled in."
-            ]
-          }
-        ]
-      },
-      {
-        id: "g2",
-        date: "DEC 2026",
-        category: "SAFETY",
-        readTime: "2 MIN READ",
-        title: "Safe daytime handoff spots in Mombasa, Nairobi & Nakuru",
-        excerpt: "Practical meetup tips that keep both parents safe and cut down on unnecessary fare.",
-        intro: [
-          "KitabuSwap matches parents within the same county so you can complete exchanges locally—around school gates, town centers, shopping malls, or busy bookshops."
-        ],
-        sections: [
-          {
-            heading: "Inspect before handing over cash top-ups",
-            paragraphs: [
-              "Meet during daylight hours, inspect both books side by side, and only hand over any agreed cash top-up once both parents are satisfied with the condition."
-            ]
-          }
-        ]
-      },
-      {
-        id: "g3",
-        date: "DEC 2026",
-        category: "PRIVACY",
-        readTime: "2 MIN READ",
-        title: "How your KitabuSwap account and listings are stored",
-        excerpt: "A quick overview of Firebase Authentication and Cloud Firestore privacy.",
-        intro: [
-          "Your account is secured through Firebase Authentication (Google Sign-In or Email/Password). Listings are visible to parents browsing the exchange, while only the listing owner can delete their own posts."
-        ],
-        sections: [
-          {
-            heading: "Share contact details only in proposals",
-            paragraphs: [
-              "Keep your phone number out of public listing notes—only share WhatsApp details inside a direct swap proposal when you are ready to arrange a meetup."
-            ]
-          }
-        ]
+    const guidesList = document.getElementById("guidesList");
+    function renderGuides() {
+      if (!guides.length) {
+        const message = guidesLoadError
+          ? "Could not load guides from Firestore. Check your connection and Firebase permissions."
+          : "No guides have been published yet.";
+        guidesList.innerHTML = `<div class="py-8 mono text-xs uppercase tracking-[0.12em] muted">${message}</div>`;
+        return;
       }
-    ];
+      guidesList.innerHTML = guides.map(g => `
+        <button type="button" data-guide-id="${escapeHtml(g.id)}" class="guide-link w-full text-left py-6 px-2 hairline-b grid md:grid-cols-12 gap-3 items-baseline hover:opacity-75 transition-opacity cursor-pointer">
+          <span class="md:col-span-2 mono text-[11px] uppercase tracking-[0.12em] muted">${escapeHtml(g.date || "")}</span>
+          <span class="md:col-span-7">
+            <span class="serif text-2xl sm:text-3xl block leading-snug">${escapeHtml(g.title || "Untitled guide")}</span>
+            <span class="text-sm muted block mt-1">${escapeHtml(g.excerpt || "")}</span>
+          </span>
+          <span class="md:col-span-3 md:text-right mono text-[10px] uppercase tracking-[0.12em] muted">${escapeHtml(g.category || "GUIDE")} &middot; ${escapeHtml(g.readTime || "")}</span>
+        </button>
+      `).join("");
+    }
 
-    document.getElementById("guidesList").innerHTML = GUIDES.map(g => `
-      <button type="button" onclick="openGuide('${g.id}')" class="w-full text-left py-6 px-2 hairline-b grid md:grid-cols-12 gap-3 items-baseline hover:opacity-75 transition-opacity cursor-pointer">
-        <span class="md:col-span-2 mono text-[11px] uppercase tracking-[0.12em] muted">${g.date}</span>
-        <span class="md:col-span-7">
-          <span class="serif text-2xl sm:text-3xl block leading-snug">${g.title}</span>
-          <span class="text-sm muted block mt-1">${g.excerpt}</span>
-        </span>
-        <span class="md:col-span-3 md:text-right mono text-[10px] uppercase tracking-[0.12em] muted">${g.category} &middot; ${g.readTime}</span>
-      </button>
-    `).join("");
+    if (db) {
+      const guidesQuery = query(collection(db, "guides"), orderBy("createdAt", "desc"));
+      onSnapshot(guidesQuery, snapshot => {
+        guides = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        guidesLoadError = false;
+        renderGuides();
+      }, err => {
+        console.error("Firestore guides unavailable:", err.message);
+        guides = [];
+        guidesLoadError = true;
+        renderGuides();
+      });
+    } else {
+      guidesLoadError = true;
+      renderGuides();
+    }
 
     const noteReader = document.getElementById("noteReader");
     window.openGuide = function (id) {
-      const g = GUIDES.find(item => item.id === id);
+      const g = guides.find(item => item.id === id);
       if (!g) return;
-      document.getElementById("noteReaderMeta").textContent = `${g.category} · ${g.readTime}`;
+      const intro = Array.isArray(g.intro) ? g.intro : (g.intro ? [g.intro] : []);
+      const sections = Array.isArray(g.sections) ? g.sections : [];
+      document.getElementById("noteReaderMeta").textContent = `${g.category || "GUIDE"} · ${g.readTime || ""}`;
       document.getElementById("noteReaderBody").innerHTML = `
-        <div class="mono text-[11px] uppercase tracking-[0.14em] muted mb-3">${g.date} &middot; ${g.category} &middot; ${g.readTime}</div>
-        <h1 class="serif text-4xl sm:text-5xl leading-tight mb-6">${g.title}</h1>
-        ${g.intro.map(p => `<p class="text-lg leading-relaxed mb-5">${p}</p>`).join("")}
-        ${g.sections.map(s => `<hr /><h2 class="serif text-3xl mb-3">${s.heading}</h2>${s.paragraphs.map(p => `<p class="text-base leading-relaxed muted mb-4">${p}</p>`).join("")}`).join("")}
+        <div class="mono text-[11px] uppercase tracking-[0.14em] muted mb-3">${escapeHtml(g.date || "")} &middot; ${escapeHtml(g.category || "GUIDE")} &middot; ${escapeHtml(g.readTime || "")}</div>
+        <h1 class="serif text-4xl sm:text-5xl leading-tight mb-6">${escapeHtml(g.title || "Untitled guide")}</h1>
+        ${intro.map(p => `<p class="text-lg leading-relaxed mb-5">${escapeHtml(p)}</p>`).join("")}
+        ${sections.map(s => {
+          const paragraphs = Array.isArray(s.paragraphs) ? s.paragraphs : (s.body ? [s.body] : []);
+          return `<hr /><h2 class="serif text-3xl mb-3">${escapeHtml(s.heading || "")}</h2>${paragraphs.map(p => `<p class="text-base leading-relaxed muted mb-4">${escapeHtml(p)}</p>`).join("")}`;
+        }).join("")}
       `;
       noteReader.classList.add("open");
       noteReader.setAttribute("aria-hidden", "false");
       noteReader.scrollTop = 0;
       document.body.style.overflow = "hidden";
     };
+    guidesList.addEventListener("click", event => {
+      const button = event.target.closest("[data-guide-id]");
+      if (button) window.openGuide(button.dataset.guideId);
+    });
     function closeGuide() {
       noteReader.classList.remove("open");
       noteReader.setAttribute("aria-hidden", "true");
@@ -1515,10 +1490,128 @@
     }
     document.getElementById("closeNoteReader").addEventListener("click", closeGuide);
 
+    // Admin dashboard: access is granted only by a protected admins/{uid} record.
+    const adminDashboard = document.getElementById("adminDashboard");
+    const adminDashboardStatus = document.getElementById("adminDashboardStatus");
+    const adminListingsRows = document.getElementById("adminListingsRows");
+    const adminProposalsRows = document.getElementById("adminProposalsRows");
+    const adminUsersRows = document.getElementById("adminUsersRows");
+    const adminGuidesRows = document.getElementById("adminGuidesRows");
+
+    function emptyAdminRow(columns, message) {
+      return `<tr><td colspan="${columns}" class="p-4 muted">${escapeHtml(message)}</td></tr>`;
+    }
+
+    async function refreshAdminDashboard() {
+      if (!currentUser || !db) return;
+      const refreshButton = document.getElementById("adminRefreshBtn");
+      refreshButton.disabled = true;
+      adminDashboardStatus.textContent = "Loading records from Firestore...";
+      try {
+        const adminRecord = await getDoc(doc(db, "admins", currentUser.uid));
+        if (!adminRecord.exists() || adminRecord.data().enabled !== true) {
+          isAdmin = false;
+          updateAdminControls();
+          closeAdminDashboard();
+          showToast("This account does not have admin access", true);
+          return;
+        }
+
+        const [listingSnapshot, proposalSnapshot, guideSnapshot, userSnapshot] = await Promise.all([
+          getDocs(collection(db, "listings")),
+          getDocs(collection(db, "proposals")),
+          getDocs(collection(db, "guides")),
+          getDocs(collection(db, "users"))
+        ]);
+        const listingRecords = listingSnapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        const proposalRecords = proposalSnapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        const guideRecords = guideSnapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        const userRecords = userSnapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+
+        document.getElementById("adminListingCount").textContent = listingRecords.length;
+        document.getElementById("adminProposalCount").textContent = proposalRecords.length;
+        document.getElementById("adminGuideCount").textContent = guideRecords.length;
+        document.getElementById("adminUserCount").textContent = userRecords.length;
+        adminListingsRows.innerHTML = listingRecords.length ? listingRecords.map(item => `
+          <tr class="hairline-b">
+            <td class="p-3">${escapeHtml(item.haveGrade)} ${escapeHtml(item.haveSubject)}<div class="mono text-[10px] uppercase muted">${escapeHtml(item.tradeMode || "")}</div></td>
+            <td class="p-3">${escapeHtml(item.town)}, ${escapeHtml(item.county)}</td>
+            <td class="p-3">${escapeHtml(item.ownerName || "Parent")}</td>
+            <td class="p-3"><button type="button" data-admin-delete-listing="${escapeHtml(item.id)}" class="mono text-[10px] uppercase cursor-pointer" style="color:var(--danger)">Remove</button></td>
+          </tr>
+        `).join("") : emptyAdminRow(4, "No listings in Firestore.");
+        adminProposalsRows.innerHTML = proposalRecords.length ? proposalRecords.map(item => `
+          <tr class="hairline-b">
+            <td class="p-3">${escapeHtml(item.listingTitle || "Listing")}</td>
+            <td class="p-3">${escapeHtml(item.senderName || "Parent")}<div class="mono text-[10px] muted">${escapeHtml(item.senderPhone || "")}</div></td>
+            <td class="p-3">${escapeHtml(item.message || "")}</td>
+            <td class="p-3">KES ${Number(item.cashTopUp || 0).toLocaleString()}</td>
+          </tr>
+        `).join("") : emptyAdminRow(4, "No proposals in Firestore.");
+        adminUsersRows.innerHTML = userRecords.length ? userRecords.map(item => `
+          <tr class="hairline-b">
+            <td class="p-3">${escapeHtml(item.displayName || "Parent")}</td>
+            <td class="p-3">${escapeHtml(item.email || "")}</td>
+            <td class="p-3 mono text-[10px]">${escapeHtml(item.uid || item.id)}</td>
+          </tr>
+        `).join("") : emptyAdminRow(3, "No registered accounts in Firestore yet.");
+        adminGuidesRows.innerHTML = guideRecords.length ? guideRecords.map(item => `
+          <tr class="hairline-b">
+            <td class="p-3">${escapeHtml(item.title || "Untitled guide")}</td>
+            <td class="p-3">${escapeHtml(item.category || "")}</td>
+            <td class="p-3">${item.createdAt?.toDate ? escapeHtml(item.createdAt.toDate().toLocaleDateString()) : "—"}</td>
+          </tr>
+        `).join("") : emptyAdminRow(3, "No guides in Firestore.");
+        adminDashboardStatus.textContent = `Database refreshed · ${new Date().toLocaleTimeString()}`;
+      } catch (err) {
+        console.error("Admin dashboard load failed:", err);
+        adminDashboardStatus.textContent = "Could not load dashboard records. Check Firestore rules and connection.";
+      } finally {
+        refreshButton.disabled = false;
+      }
+    }
+
+    window.openAdminDashboard = function () {
+      closeMenu();
+      if (!currentUser || !isAdmin) {
+        showToast("Sign in with an authorized admin account", true);
+        return;
+      }
+      adminDashboard.classList.add("open");
+      adminDashboard.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+      refreshAdminDashboard();
+    };
+
+    function closeAdminDashboard() {
+      adminDashboard.classList.remove("open");
+      adminDashboard.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+
+    document.getElementById("headerAdminBtn").addEventListener("click", window.openAdminDashboard);
+    document.getElementById("menuAdminBtn").addEventListener("click", window.openAdminDashboard);
+    document.getElementById("closeAdminDashboard").addEventListener("click", closeAdminDashboard);
+    document.getElementById("adminRefreshBtn").addEventListener("click", refreshAdminDashboard);
+    adminListingsRows.addEventListener("click", async event => {
+      const button = event.target.closest("[data-admin-delete-listing]");
+      if (!button || !currentUser || !isAdmin) return;
+      const id = button.dataset.adminDeleteListing;
+      if (!window.confirm("Remove this listing from the public exchange?")) return;
+      try {
+        await deleteDoc(doc(db, "listings", id));
+        showToast("Listing removed");
+        await refreshAdminDashboard();
+      } catch (err) {
+        showToast(err.message || "Could not remove listing", true);
+      }
+    });
+
     // Escape key closes active overlay
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        if (noteReader.classList.contains("open")) closeGuide();
+        if (adminDashboard.classList.contains("open")) closeAdminDashboard();
+        else if (noteReader.classList.contains("open")) closeGuide();
         else if (detailModal.classList.contains("open")) closeDetail();
         else if (listDrawer.classList.contains("open")) closeListDrawer();
         else if (authModal.classList.contains("open")) closeAuthModal();
@@ -1526,48 +1619,10 @@
       }
     });
 
-    // FIG. 01 · Live Barter Matcher Canvas
+    // FIG. 01 · Live Firestore Listings Canvas
     const canvas = document.getElementById("barterCanvas");
     const ctx = canvas.getContext("2d");
-    let vizMode = "swap";
     let animT = 0;
-
-    const VIZ_CONFIG = {
-      swap: {
-        badge: "DIRECT 2-WAY SWAP",
-        left: "G7 MATH",
-        right: "G8 SCIENCE",
-        mid: "EQUAL MATCH",
-        foot: `<span>Grade 7 Math &harr; Grade 8 Science</span><span style="color: var(--forest);">Est. Saved: KES 1,980</span>`
-      },
-      proximity: {
-        badge: "PROXIMITY ZONE",
-        left: "BAMBURI",
-        right: "NYALI",
-        mid: "2.4 KM APART",
-        foot: `<span>Mombasa Local Handoff</span><span style="color: var(--forest);">Low Travel Fare</span>`
-      },
-      savings: {
-        badge: "VALUE COMPARISON",
-        left: "RETAIL: 2,030",
-        right: "SWAP: 0 KES",
-        mid: "SAVE 100%",
-        foot: `<span>Barter vs. Full Retail Price</span><span style="color: var(--clay);">Zero Cash Needed</span>`
-      }
-    };
-
-    document.querySelectorAll(".viz-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        vizMode = btn.dataset.viz;
-        document.querySelectorAll(".viz-btn").forEach(b => {
-          b.className = b === btn
-            ? "viz-btn badge-forest mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5 rounded-full cursor-pointer"
-            : "viz-btn badge-neutral mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5 rounded-full cursor-pointer";
-        });
-        document.getElementById("vizBadge").textContent = VIZ_CONFIG[vizMode].badge;
-        document.getElementById("vizFooter").innerHTML = VIZ_CONFIG[vizMode].foot;
-      });
-    });
 
     function resizeCanvas() {
       const rect = canvas.parentElement.getBoundingClientRect();
@@ -1584,10 +1639,9 @@
 
       const isDark = document.documentElement.getAttribute("data-theme") === "dark";
       const forest = isDark ? "#52b788" : "#1b4332";
-      const clay = isDark ? "#f59e0b" : "#b45309";
       const ink = isDark ? "#f2f2ed" : "#1c1c1a";
       const surface = isDark ? "#181817" : "#ffffff";
-      const accent = vizMode === "savings" ? clay : forest;
+      const accent = forest;
 
       ctx.clearRect(0, 0, w, h);
       animT = (animT + 0.01) % 1;
@@ -1595,8 +1649,6 @@
       const lx = w * 0.24;
       const rx = w * 0.76;
       const cy = h * 0.56;
-      const cfg = VIZ_CONFIG[vizMode];
-
       ctx.strokeStyle = accent;
       ctx.lineWidth = 1.4;
       ctx.setLineDash([4, 4]);
@@ -1627,9 +1679,9 @@
         ctx.fillText(label, x, y);
       }
 
-      drawNode(lx, cy, cfg.left, forest);
-      drawNode(rx, cy, cfg.right, clay);
-      drawNode(w * 0.5, cy - 58, cfg.mid, accent);
+      drawNode(lx, cy, "HAVE BOOK", forest);
+      drawNode(rx, cy, "WANTED BOOK", forest);
+      drawNode(w * 0.5, cy - 58, "LIVE LISTINGS", accent);
 
       requestAnimationFrame(drawViz);
     }
