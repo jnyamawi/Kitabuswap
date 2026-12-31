@@ -740,56 +740,63 @@
         </div>
       </div>
 
-      <div class="pt-2 hairline-t mono text-[10px] uppercase tracking-[0.14em]" style="color: var(--clay);">WANT &mdash; Next Grade Need</div>
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">Want Grade</label>
-          <select id="lbWantGrade" class="field-input">
-            <optgroup label="Pre-Primary">
-              <option value="PP1">PP1</option>
-              <option value="PP2">PP2</option>
-            </optgroup>
-            <optgroup label="Lower Primary">
-              <option value="Grade 1">Grade 1</option>
-              <option value="Grade 2">Grade 2</option>
-              <option value="Grade 3">Grade 3</option>
-            </optgroup>
-            <optgroup label="Upper Primary">
-              <option value="Grade 4">Grade 4</option>
-              <option value="Grade 5">Grade 5</option>
-              <option value="Grade 6">Grade 6</option>
-            </optgroup>
-            <optgroup label="Junior School">
-              <option value="Grade 7">Grade 7</option>
-              <option value="Grade 8" selected>Grade 8</option>
-              <option value="Grade 9">Grade 9</option>
-            </optgroup>
-            <optgroup label="Senior School">
-              <option value="Grade 10">Grade 10</option>
-              <option value="Grade 11">Grade 11</option>
-              <option value="Grade 12">Grade 12</option>
-            </optgroup>
-            <option value="Any / Cash Only">Cash Only</option>
-          </select>
-        </div>
-        <div>
-          <label class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">Want Subject</label>
-          <select id="lbWantSubject" class="field-input"></select>
-        </div>
-      </div>
-
+      <div class="pt-2 hairline-t mono text-[10px] uppercase tracking-[0.14em]" style="color: var(--forest);">Trade Mode &amp; Pricing</div>
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">Trade Mode</label>
           <select id="lbTradeMode" class="field-input">
             <option value="BARTER">Barter Only</option>
             <option value="TOPUP">Swap + Top-Up</option>
-            <option value="SELL">Sell</option>
+            <option value="SELL">Sell Only (Cash)</option>
           </select>
         </div>
         <div>
-          <label class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">Price / Top-Up (KES)</label>
+          <label id="lbPriceLabel" class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">Price / Top-Up (KES)</label>
           <input id="lbPrice" type="number" min="0" step="50" value="0" class="field-input" />
+        </div>
+      </div>
+
+      <p id="lbSellNote" class="hidden p-3 subtle hairline text-xs muted leading-relaxed">
+        For sale only &mdash; ideal if your child finished school or doesn&rsquo;t need another book in return. Buyers will send cash offers directly to your Proposals inbox.
+      </p>
+
+      <div id="lbWantSection" class="space-y-3">
+        <div class="pt-2 hairline-t mono text-[10px] uppercase tracking-[0.14em]" style="color: var(--clay);">WANT &mdash; Next Grade Need</div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">Want Grade</label>
+            <select id="lbWantGrade" class="field-input">
+              <optgroup label="Pre-Primary">
+                <option value="PP1">PP1</option>
+                <option value="PP2">PP2</option>
+              </optgroup>
+              <optgroup label="Lower Primary">
+                <option value="Grade 1">Grade 1</option>
+                <option value="Grade 2">Grade 2</option>
+                <option value="Grade 3">Grade 3</option>
+              </optgroup>
+              <optgroup label="Upper Primary">
+                <option value="Grade 4">Grade 4</option>
+                <option value="Grade 5">Grade 5</option>
+                <option value="Grade 6">Grade 6</option>
+              </optgroup>
+              <optgroup label="Junior School">
+                <option value="Grade 7">Grade 7</option>
+                <option value="Grade 8" selected>Grade 8</option>
+                <option value="Grade 9">Grade 9</option>
+              </optgroup>
+              <optgroup label="Senior School">
+                <option value="Grade 10">Grade 10</option>
+                <option value="Grade 11">Grade 11</option>
+                <option value="Grade 12">Grade 12</option>
+              </optgroup>
+              <option value="Any / Cash Only">Cash Only (No Book Needed)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">Want Subject</label>
+            <select id="lbWantSubject" class="field-input"></select>
+          </div>
         </div>
       </div>
 
@@ -848,7 +855,7 @@
           <span id="detailHave" class="text-sm font-medium block mt-0.5"></span>
         </div>
         <div>
-          <span class="mono text-[10px] uppercase tracking-[0.12em] block" style="color: var(--clay);">WANT</span>
+          <span id="detailWantLabel" class="mono text-[10px] uppercase tracking-[0.12em] block" style="color: var(--clay);">WANT</span>
           <span id="detailWant" class="text-sm font-medium block mt-0.5"></span>
         </div>
       </div>
@@ -856,7 +863,7 @@
       <p id="detailNotes" class="text-sm muted leading-relaxed mb-5"></p>
 
       <form id="proposalForm" class="pt-4 hairline-t space-y-3">
-        <div class="mono text-[10px] uppercase tracking-[0.14em] muted">Send Swap / Buy Proposal</div>
+        <div id="proposalFormTitle" class="mono text-[10px] uppercase tracking-[0.14em] muted">Send Swap / Buy Proposal</div>
         <div class="grid grid-cols-2 gap-3">
           <input id="propPhone" type="tel" required placeholder="WhatsApp / Phone (07...)" class="field-input" />
           <input id="propCash" type="number" min="0" step="50" value="0" placeholder="Cash top-up (KES)" class="field-input" />
@@ -1635,6 +1642,11 @@
     const lbHaveSubjectEl = document.getElementById("lbHaveSubject");
     const lbWantGradeEl = document.getElementById("lbWantGrade");
     const lbWantSubjectEl = document.getElementById("lbWantSubject");
+    const lbTradeModeEl = document.getElementById("lbTradeMode");
+    const lbPriceEl = document.getElementById("lbPrice");
+    const lbPriceLabelEl = document.getElementById("lbPriceLabel");
+    const lbWantSectionEl = document.getElementById("lbWantSection");
+    const lbSellNoteEl = document.getElementById("lbSellNote");
 
     function populateSubjectSelect(selectEl, grade, isOptional = false) {
       if (isOptional && grade === "Any / Cash Only") {
@@ -1655,13 +1667,56 @@
       selectEl.value = exists ? previous : "";
     }
 
-    function syncListingSubjectSelects() {
-      populateSubjectSelect(lbHaveSubjectEl, lbHaveGradeEl.value, false);
+    function syncTradeModeUI() {
+      const mode = lbTradeModeEl.value;
+      const isSell = mode === "SELL";
+      const isBarter = mode === "BARTER";
+
+      lbWantSectionEl.classList.toggle("hidden", isSell);
+      lbSellNoteEl.classList.toggle("hidden", !isSell);
+
+      if (isSell) {
+        lbWantGradeEl.value = "Any / Cash Only";
+        lbPriceLabelEl.textContent = "Asking Price (KES)";
+        lbPriceEl.disabled = false;
+        lbPriceEl.required = true;
+        lbPriceEl.min = "50";
+        if (Number(lbPriceEl.value) === 0) lbPriceEl.value = "";
+        lbPriceEl.placeholder = "e.g. 600";
+      } else if (isBarter) {
+        if (lbWantGradeEl.value === "Any / Cash Only") lbWantGradeEl.value = "Grade 8";
+        lbPriceLabelEl.textContent = "Price / Top-Up (KES)";
+        lbPriceEl.disabled = true;
+        lbPriceEl.required = false;
+        lbPriceEl.min = "0";
+        lbPriceEl.value = "0";
+        lbPriceEl.placeholder = "0";
+      } else {
+        if (lbWantGradeEl.value === "Any / Cash Only") lbWantGradeEl.value = "Grade 8";
+        lbPriceLabelEl.textContent = "Top-Up Amount (KES)";
+        lbPriceEl.disabled = false;
+        lbPriceEl.required = false;
+        lbPriceEl.min = "0";
+        lbPriceEl.placeholder = "e.g. 200";
+      }
       populateSubjectSelect(lbWantSubjectEl, lbWantGradeEl.value, true);
     }
 
+    function syncListingSubjectSelects() {
+      populateSubjectSelect(lbHaveSubjectEl, lbHaveGradeEl.value, false);
+      syncTradeModeUI();
+    }
+
     lbHaveGradeEl.addEventListener("change", () => populateSubjectSelect(lbHaveSubjectEl, lbHaveGradeEl.value, false));
-    lbWantGradeEl.addEventListener("change", () => populateSubjectSelect(lbWantSubjectEl, lbWantGradeEl.value, true));
+    lbTradeModeEl.addEventListener("change", syncTradeModeUI);
+    lbWantGradeEl.addEventListener("change", () => {
+      if (lbWantGradeEl.value === "Any / Cash Only" && lbTradeModeEl.value !== "SELL") {
+        lbTradeModeEl.value = "SELL";
+        syncTradeModeUI();
+        return;
+      }
+      populateSubjectSelect(lbWantSubjectEl, lbWantGradeEl.value, true);
+    });
     syncListingSubjectSelects();
 
     // Create Listing -> Firestore `listings`
@@ -1680,6 +1735,16 @@
         openAuthModal("login");
         return;
       }
+      const tradeMode = lbTradeModeEl.value;
+      const isSellOnly = tradeMode === "SELL";
+      const priceValue = tradeMode === "BARTER" ? 0 : (Number(lbPriceEl.value) || 0);
+      if (isSellOnly && priceValue <= 0) {
+        status.textContent = "Enter an asking price in KES for Sell Only listings.";
+        status.style.color = "var(--danger)";
+        status.classList.remove("hidden");
+        lbPriceEl.focus();
+        return;
+      }
       const btn = document.getElementById("lbSubmitBtn");
       btn.disabled = true;
       btn.textContent = "Publishing...";
@@ -1692,14 +1757,14 @@
           ownerName: currentUser.displayName || currentUser.email?.split("@")[0] || "Parent",
           county: document.getElementById("lbCounty").value,
           town: document.getElementById("lbTown").value.trim(),
-          haveGrade: document.getElementById("lbHaveGrade").value,
-          haveSubject: document.getElementById("lbHaveSubject").value.trim(),
+          haveGrade: lbHaveGradeEl.value,
+          haveSubject: lbHaveSubjectEl.value.trim(),
           havePublisher: document.getElementById("lbHavePublisher").value.trim(),
-          wantGrade: document.getElementById("lbWantGrade").value,
-          wantSubject: document.getElementById("lbWantSubject").value.trim(),
+          wantGrade: isSellOnly ? "Any / Cash Only" : lbWantGradeEl.value,
+          wantSubject: isSellOnly ? "" : lbWantSubjectEl.value.trim(),
           condition: document.getElementById("lbCondition").value,
-          tradeMode: document.getElementById("lbTradeMode").value,
-          price: Number(document.getElementById("lbPrice").value) || 0,
+          tradeMode,
+          price: priceValue,
           notes: document.getElementById("lbNotes").value.trim(),
           createdAt: serverTimestamp()
         });
@@ -1777,18 +1842,31 @@
       listingsGrid.innerHTML = filtered.map(item => {
         const isOwner = currentUser && item.ownerId === currentUser.uid;
         const isSwapped = item.status === "swapped";
+        const isSellOnly = item.tradeMode === "SELL" || item.wantGrade === "Any / Cash Only";
+        const closedLabel = isSellOnly ? "Sold" : "Swapped";
         const actionBtn = isSwapped
-          ? `<button type="button" disabled class="mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5 hairline muted opacity-60 shrink-0">Swapped</button>`
+          ? `<button type="button" disabled class="mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5 hairline muted opacity-60 shrink-0">${closedLabel}</button>`
           : isOwner
-            ? `<button type="button" data-listing-action="proposals" data-listing-id="${escapeHtml(item.id)}" class="btn-ghost mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5 shrink-0">Proposals &rarr;</button>`
-            : `<button type="button" data-listing-action="detail" data-listing-id="${escapeHtml(item.id)}" class="btn-ghost mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5 shrink-0">Propose Swap &rarr;</button>`;
+            ? `<button type="button" data-listing-action="proposals" data-listing-id="${escapeHtml(item.id)}" class="btn-ghost mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5 shrink-0">${isSellOnly ? "Offers" : "Proposals"} &rarr;</button>`
+            : `<button type="button" data-listing-action="detail" data-listing-id="${escapeHtml(item.id)}" class="btn-ghost mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5 shrink-0">${isSellOnly ? "Buy / Offer" : "Propose Swap"} &rarr;</button>`;
+        const wantBlock = isSellOnly
+          ? `
+                <div class="p-3 hairline">
+                  <span class="mono text-[9px] uppercase tracking-[0.14em] block" style="color: var(--clay);">FOR SALE</span>
+                  <div class="text-sm font-medium mt-0.5">KES ${Number(item.price || 0).toLocaleString()} · No book swap needed</div>
+                </div>`
+          : `
+                <div class="p-3 hairline">
+                  <span class="mono text-[9px] uppercase tracking-[0.14em] block" style="color: var(--clay);">WANT</span>
+                  <div class="text-sm font-medium mt-0.5">${escapeHtml(item.wantGrade)}${item.wantSubject ? ` · ${escapeHtml(item.wantSubject)}` : ""}</div>
+                </div>`;
         return `
           <article class="listing-card p-5 flex flex-col justify-between gap-4${isSwapped ? " opacity-75" : ""}">
             <div>
               <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <span class="mono text-[10px] uppercase tracking-[0.12em] muted">${escapeHtml(item.town)}, ${escapeHtml(item.county)}</span>
                 <div class="flex flex-wrap items-center gap-1.5">
-                  ${isSwapped ? `<span class="badge-neutral mono text-[10px] uppercase tracking-[0.08em] px-2.5 py-0.5 rounded-full">Swapped</span>` : ""}
+                  ${isSwapped ? `<span class="badge-neutral mono text-[10px] uppercase tracking-[0.08em] px-2.5 py-0.5 rounded-full">${closedLabel}</span>` : ""}
                   ${modeBadge(item.tradeMode, item.price)}
                 </div>
               </div>
@@ -1799,10 +1877,7 @@
                   <div class="serif text-xl leading-snug mt-0.5">${escapeHtml(item.haveGrade)} ${escapeHtml(item.haveSubject)}</div>
                   <div class="mono text-[10px] uppercase muted mt-0.5">${escapeHtml(item.havePublisher)}</div>
                 </div>
-                <div class="p-3 hairline">
-                  <span class="mono text-[9px] uppercase tracking-[0.14em] block" style="color: var(--clay);">WANT</span>
-                  <div class="text-sm font-medium mt-0.5">${escapeHtml(item.wantGrade)}${item.wantSubject ? ` · ${escapeHtml(item.wantSubject)}` : ""}</div>
-                </div>
+                ${wantBlock}
               </div>
             </div>
 
@@ -1847,12 +1922,22 @@
       const item = listings.find(l => l.id === id);
       if (!item) return;
       activeListing = item;
+      const isSellOnly = item.tradeMode === "SELL" || item.wantGrade === "Any / Cash Only";
       document.getElementById("detailBadges").innerHTML = `${modeBadge(item.tradeMode, item.price)} <span class="badge-neutral mono text-[10px] uppercase px-2.5 py-0.5 rounded-full">${escapeHtml(item.condition)}</span>`;
       document.getElementById("detailTitle").textContent = `${item.haveGrade} ${item.haveSubject}`;
       document.getElementById("detailMeta").textContent = `${item.havePublisher} · ${item.town}, ${item.county} · ${item.ownerName || "Parent"}`;
       document.getElementById("detailHave").textContent = `${item.haveGrade} ${item.haveSubject} (${item.havePublisher})`;
-      document.getElementById("detailWant").textContent = `${item.wantGrade}${item.wantSubject ? ` · ${item.wantSubject}` : ""}`;
+      document.getElementById("detailWantLabel").textContent = isSellOnly ? "FOR SALE" : "WANT";
+      document.getElementById("detailWant").textContent = isSellOnly
+        ? `KES ${Number(item.price || 0).toLocaleString()} · Cash only (no book swap)`
+        : `${item.wantGrade}${item.wantSubject ? ` · ${item.wantSubject}` : ""}`;
       document.getElementById("detailNotes").textContent = item.notes || "No additional notes provided.";
+      document.getElementById("proposalFormTitle").textContent = isSellOnly ? "Send Cash Purchase Offer" : "Send Swap / Buy Proposal";
+      document.getElementById("propOfferedBook").classList.toggle("hidden", isSellOnly);
+      if (isSellOnly) document.getElementById("propOfferedBook").value = "";
+      document.getElementById("propCash").placeholder = isSellOnly ? "Your offer (KES)" : "Cash top-up (KES)";
+      document.getElementById("propCash").value = isSellOnly ? (Number(item.price) || 0) : 0;
+      document.getElementById("propSubmitBtn").textContent = isSellOnly ? "Send Offer →" : "Send Proposal →";
       detailModal.classList.add("open");
       document.body.style.overflow = "hidden";
     };
@@ -2005,7 +2090,12 @@
       proposalsList.innerHTML = items.map(item => {
         const status = normalizeProposalStatus(item.status);
         const topUp = Number(item.cashTopUp || 0);
-        const waText = `Hi ${item.senderName || "there"}, regarding your KitabuSwap proposal for "${item.listingTitle || "my book"}"${item.offeredBook ? ` (offering ${item.offeredBook})` : ""}.`;
+        const offerSummary = item.offeredBook
+          ? `offering ${item.offeredBook}`
+          : topUp > 0
+            ? `cash offer KES ${topUp.toLocaleString()}`
+            : "";
+        const waText = `Hi ${item.senderName || "there"}, regarding your KitabuSwap proposal for "${item.listingTitle || "my book"}"${offerSummary ? ` (${offerSummary})` : ""}.`;
         const waUrl = proposalsTab === "received" ? toWhatsAppUrl(item.senderPhone, waText) : "";
 
         const actionButtons = proposalsTab === "received"
