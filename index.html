@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KitabuSwap · CBE Textbook Exchange &amp; Barter</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* ============================================================
+       DESIGN TOKENS: Minimalist Swiss-Editorial / Safari Aesthetic
+       Accent Twist: Deep Forest Green (#1b4332) & Warm Clay (#b45309)
+       ============================================================ */
+    :root,
+    html[data-theme="light"] {
+      --bg: #f5f5f0;
+      --surface: #ffffff;
+      --subtle: #ecece5;
+      --ink: #1c1c1a;
+      --muted: rgba(28, 28, 26, 0.65);
+      --border: rgba(28, 28, 26, 0.14);
+      --border-strong: rgba(28, 28, 26, 0.34);
+      --forest: #1b4332;
+      --forest-ink: #f5f5f0;
+      --forest-soft: rgba(27, 67, 50, 0.08);
+      --clay: #b45309;
+      --clay-soft: rgba(180, 83, 9, 0.09);
+      --danger: #991b1b;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #141413;
+      --surface: #181817;
+      --subtle: #222220;
+      --ink: #f2f2ed;
+      --muted: rgba(242, 242, 237, 0.64);
+      --border: rgba(255, 255, 255, 0.14);
+      --border-strong: rgba(255, 255, 255, 0.34);
+      --forest: #52b788;
+      --forest-ink: #0f1613;
+      --forest-soft: rgba(82, 183, 136, 0.14);
+      --clay: #f59e0b;
+      --clay-soft: rgba(245, 158, 11, 0.14);
+      --danger: #f87171;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.22s ease, color 0.22s ease;
+      overflow-x: hidden;
+    }
+
+    .serif {
+      font-family: Georgia, "Times New Roman", Times, serif;
+      font-weight: 400;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .surface { background-color: var(--surface); }
+    .subtle { background-color: var(--subtle); }
+    .muted { color: var(--muted); }
+    .hairline { border: 1px solid var(--border); }
+    .hairline-b { border-bottom: 1px solid var(--border); }
+    .hairline-t { border-top: 1px solid var(--border); }
+    .hairline-l { border-left: 1px solid var(--border); }
+
+    .btn-primary {
+      background-color: var(--forest);
+      color: var(--forest-ink);
+      border: 1px solid var(--forest);
+      transition: opacity 0.18s ease;
+      cursor: pointer;
+    }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--ink);
+      border: 1px solid var(--border);
+      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+      cursor: pointer;
+    }
+    .btn-ghost:hover {
+      background-color: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    .badge-forest {
+      background-color: var(--forest-soft);
+      color: var(--forest);
+      border: 1px solid var(--forest);
+    }
+
+    .badge-clay {
+      background-color: var(--clay-soft);
+      color: var(--clay);
+      border: 1px solid var(--clay);
+    }
+
+    .badge-neutral {
+      background-color: var(--subtle);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .field-input {
+      width: 100%;
+      background-color: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.16s ease;
+    }
+    .field-input:focus { border-color: var(--forest); }
+
+    .listing-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+    .listing-card:hover {
+      border-color: var(--border-strong);
+      background-color: var(--subtle);
+    }
+
+    @keyframes pulseDot {
+      0% { box-shadow: 0 0 0 0 rgba(27, 67, 50, 0.5); }
+      70% { box-shadow: 0 0 0 6px rgba(27, 67, 50, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(27, 67, 50, 0); }
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background-color: var(--forest);
+      display: inline-block;
+      animation: pulseDot 2.2s infinite;
+    }
+
+    /* Drawers, Modals & Note Reader */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .backdrop.open { display: block; opacity: 1; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      z-index: 61;
+      width: 100%;
+      max-width: 460px;
+      height: 100%;
+      background-color: var(--surface);
+      border-left: 1px solid var(--border);
+      transform: translateX(100%);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
+    }
+    .drawer.open { transform: translateX(0); }
+
+    .modal-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(0, 0, 0, 0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-wrap.open { display: flex; }
+
+    .note-reader {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background-color: var(--bg);
+      color: var(--ink);
+      overflow-y: auto;
+      display: none;
+      padding-bottom: 88px;
+    }
+    .note-reader.open { display: block; }
+    .note-reader hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 36px 0;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 100;
+      background-color: var(--ink);
+      color: var(--bg);
+      padding: 11px 18px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.error { background-color: var(--danger); color: #ffffff; }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 1. STICKY MINIMAL HEADER ==================== -->
+  <header class="sticky top-0 z-40 hairline-b" style="background-color: var(--bg);">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 h-14 flex items-center justify-between gap-3">
+      <a href="#top" class="mono text-[11px] sm:text-xs font-semibold tracking-[0.15em] uppercase flex items-center gap-2 shrink-0">
+        <span style="color: var(--forest);">&bull;</span>
+        <span>KITABUSWAP</span>
+      </a>
+
+      <div class="flex items-center gap-2">
+        <button
+          id="themeToggle"
+          type="button"
+          class="btn-ghost mono text-[10px] sm:text-[11px] uppercase tracking-[0.12em] px-3 py-1.5 rounded-full"
+          aria-label="Toggle dark or light theme"
+        >
+          Dark
+        </button>
+
+        <!-- Signed-out header controls -->
+        <div id="headerGuestControls" class="flex items-center gap-2">
+          <button
+            id="headerSignInBtn"
+            type="button"
+            class="btn-primary mono text-[10px] sm:text-[11px] uppercase tracking-[0.12em] px-3.5 py-1.5 rounded-full"
+          >
+            Sign In
+          </button>
+        </div>
+
+        <!-- Signed-in header controls -->
+        <div id="headerUserControls" class="hidden items-center gap-2">
+          <button
+            id="headerListBtn"
+            type="button"
+            class="btn-primary mono text-[10px] sm:text-[11px] uppercase tracking-[0.12em] px-3 py-1.5 rounded-full hidden sm:inline-flex"
+          >
+            List Books
+          </button>
+          <span
+            id="headerUserPill"
+            class="hairline px-2.5 py-1 rounded-full mono text-[10px] uppercase tracking-[0.08em] inline-flex items-center gap-1.5"
+          >
+            <span id="headerAvatar" class="w-4 h-4 rounded-full text-[9px] font-bold flex items-center justify-center shrink-0" style="background: var(--forest); color: var(--forest-ink);">U</span>
+            <span id="headerUserName" class="hidden md:inline max-w-[110px] truncate">Parent</span>
+          </span>
+          <button
+            id="headerSignOutBtn"
+            type="button"
+            class="btn-ghost mono text-[10px] uppercase tracking-[0.1em] px-2.5 py-1.5 rounded-full hidden sm:inline-flex"
+          >
+            Sign Out
+          </button>
+        </div>
+
+        <button
+          id="menuBtn"
+          type="button"
+          class="btn-ghost mono text-[10px] sm:text-[11px] uppercase tracking-[0.12em] px-3 py-1.5 rounded-full"
+          aria-label="Open navigation menu"
+        >
+          Menu
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== SLIDE-OVER NAVIGATION DRAWER ==================== -->
+  <div id="menuBackdrop" class="backdrop"></div>
+  <aside id="menuDrawer" class="drawer p-7 flex flex-col justify-between" aria-label="Main navigation" aria-hidden="true">
+    <div>
+      <div class="flex items-center justify-between pb-5 hairline-b">
+        <span class="mono text-[11px] uppercase tracking-[0.16em] muted">Index</span>
+        <button id="closeMenuBtn" type="button" class="btn-ghost mono text-[11px] uppercase tracking-[0.12em] px-3 py-1 rounded-full">
+          Close &times;
+        </button>
+      </div>
+      <nav class="mt-4">
+        <a href="#top" class="menu-link flex items-center justify-between py-4 hairline-b hover:opacity-70">
+          <span class="flex items-baseline gap-4"><span class="mono text-xs muted">00</span><span class="text-xl">Overview</span></span>
+          <span class="mono muted">&rarr;</span>
+        </a>
+        <a href="#listings" class="menu-link flex items-center justify-between py-4 hairline-b hover:opacity-70">
+          <span class="flex items-baseline gap-4"><span class="mono text-xs muted">01</span><span class="text-xl">Listings &amp; Matches</span></span>
+          <span class="mono muted">&rarr;</span>
+        </a>
+        <a href="#guides" class="menu-link flex items-center justify-between py-4 hairline-b hover:opacity-70">
+          <span class="flex items-baseline gap-4"><span class="mono text-xs muted">02</span><span class="text-xl">Recent Guides</span></span>
+          <span class="mono muted">&rarr;</span>
+        </a>
+        <button id="menuListBtn" type="button" class="w-full text-left flex items-center justify-between py-4 hairline-b hover:opacity-70 cursor-pointer">
+          <span class="flex items-baseline gap-4"><span class="mono text-xs muted">03</span><span class="text-xl">List Your Books</span></span>
+          <span class="mono muted">&rarr;</span>
+        </button>
+        <button id="menuAuthBtn" type="button" class="w-full text-left flex items-center justify-between py-4 hairline-b hover:opacity-70 cursor-pointer">
+          <span class="flex items-baseline gap-4"><span class="mono text-xs muted">04</span><span id="menuAuthLabel" class="text-xl">Sign In / Join</span></span>
+          <span class="mono muted">&rarr;</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="pt-5 hairline-t mono text-[11px] uppercase tracking-[0.1em] muted space-y-1.5">
+      <div class="flex items-center gap-2" style="color: var(--forest);">
+        <span class="live-dot"></span> Firebase Auth &amp; Firestore
+      </div>
+      <div>Kenya &middot; CBE Textbook Exchange</div>
+      <div>hello@kitabuswap.co.ke</div>
+    </div>
+  </aside>
+
+  <main id="top" class="max-w-6xl mx-auto px-5 sm:px-8">
+
+    <!-- ==================== 2. HERO SECTION ==================== -->
+    <section class="py-12 sm:py-16 lg:py-20 hairline-b">
+      <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+        <div class="lg:col-span-6 space-y-6">
+          <div class="mono text-[10px] sm:text-[11px] uppercase tracking-[0.16em] muted flex items-center gap-2.5">
+            <span class="live-dot"></span>
+            <span>KENYA &middot; CBE TEXTBOOK EXCHANGE</span>
+          </div>
+
+          <h1 class="serif text-5xl sm:text-6xl leading-[1.06] tracking-tight">
+            Swap textbooks. <em class="italic" style="color: var(--forest);">Skip the full retail price.</em>
+          </h1>
+
+          <p class="text-base sm:text-lg muted leading-relaxed max-w-xl">
+            List the KICD-approved books your child has outgrown, state what you need for the next grade, and match with nearby parents for 2-way barter swaps, cash top-ups, or fair local sales.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-4 pt-2 mono text-[11px] uppercase tracking-[0.12em]">
+            <button id="heroListBtn" type="button" class="btn-primary px-5 py-3">
+              LIST YOUR BOOKS &rarr;
+            </button>
+            <a href="#listings" class="py-2 border-b border-transparent hover:border-current transition-colors">
+              BROWSE MATCHES
+            </a>
+          </div>
+        </div>
+
+        <!-- 3. FIG. 01 · LIVE BARTER MATCHER -->
+        <div class="lg:col-span-6 surface hairline">
+          <div class="px-4 py-3 hairline-b flex items-center justify-between mono text-[10px] uppercase tracking-[0.15em] muted">
+            <span>FIG. 01 &middot; LIVE BARTER MATCHER</span>
+            <span id="vizBadge" style="color: var(--forest);">DIRECT 2-WAY SWAP</span>
+          </div>
+
+          <div class="p-5 space-y-4">
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-viz="swap" class="viz-btn badge-forest mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5 rounded-full cursor-pointer">
+                2-Way Swap
+              </button>
+              <button type="button" data-viz="proximity" class="viz-btn badge-neutral mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5 rounded-full cursor-pointer">
+                Bamburi &harr; Nyali
+              </button>
+              <button type="button" data-viz="savings" class="viz-btn badge-neutral mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5 rounded-full cursor-pointer">
+                Est. Savings
+              </button>
+            </div>
+
+            <div class="hairline subtle">
+              <canvas id="barterCanvas" class="w-full h-56 block" aria-label="Interactive diagram of a 2-way textbook barter match"></canvas>
+            </div>
+
+            <div id="vizFooter" class="flex flex-wrap items-center justify-between gap-2 mono text-[10px] uppercase tracking-[0.1em] muted">
+              <span>Grade 7 Math &harr; Grade 8 Science</span>
+              <span style="color: var(--forest);">Est. Saved: KES 1,980</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-Column Overview Strip -->
+      <div class="mt-14 pt-8 hairline-t grid md:grid-cols-3 gap-8 md:gap-0">
+        <div class="md:pr-8">
+          <div class="mono text-[11px] tracking-[0.14em] muted mb-2">01</div>
+          <h2 class="text-xl font-medium mb-1.5">List Have &amp; Want</h2>
+          <p class="text-sm muted leading-relaxed">Post the textbook your child finished alongside the exact subject and grade needed next term.</p>
+        </div>
+        <div class="md:px-8 md:hairline-l">
+          <div class="mono text-[11px] tracking-[0.14em] muted mb-2">02</div>
+          <h2 class="text-xl font-medium mb-1.5">Match Nearby</h2>
+          <p class="text-sm muted leading-relaxed">Filter by county, grade, and trade mode to avoid unnecessary matatu fare across town.</p>
+        </div>
+        <div class="md:pl-8 md:hairline-l">
+          <div class="mono text-[11px] tracking-[0.14em] muted mb-2">03</div>
+          <h2 class="text-xl font-medium mb-1.5">Propose &amp; Swap</h2>
+          <p class="text-sm muted leading-relaxed">Send a swap or purchase offer online and arrange a safe daytime public handoff.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 01 · LISTINGS & MATCHES ==================== -->
+    <section id="listings" class="py-16 sm:py-20 hairline-b">
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="mono text-[11px] uppercase tracking-[0.16em] muted block mb-2">01 &middot; LISTINGS &amp; MATCHES</span>
+          <h2 class="serif text-4xl sm:text-5xl leading-tight">Active Textbook Exchange</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span id="dbStatus" class="mono text-[10px] uppercase tracking-[0.12em] muted flex items-center gap-2">
+            <span class="live-dot"></span> Connecting Firestore...
+          </span>
+          <span id="listingCount" class="mono text-[10px] uppercase tracking-[0.12em] badge-neutral px-3 py-1 rounded-full">0 Listings</span>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="surface hairline p-4 mb-8 grid sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
+        <div class="lg:col-span-4">
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Search subject, publisher, town..."
+            class="field-input"
+          />
+        </div>
+        <div class="lg:col-span-2">
+          <select id="countyFilter" class="field-input mono text-xs">
+            <option value="ALL">All Counties</option>
+            <option value="Mombasa">Mombasa</option>
+            <option value="Nairobi">Nairobi</option>
+            <option value="Nakuru">Nakuru</option>
+            <option value="Kisumu">Kisumu</option>
+          </select>
+        </div>
+        <div class="lg:col-span-2">
+          <select id="gradeFilter" class="field-input mono text-xs">
+            <option value="ALL">All Grades</option>
+            <option value="Grade 6">Grade 6</option>
+            <option value="Grade 7">Grade 7</option>
+            <option value="Grade 8">Grade 8</option>
+            <option value="Grade 9">Grade 9</option>
+            <option value="Grade 10">Grade 10</option>
+          </select>
+        </div>
+        <div class="lg:col-span-4">
+          <select id="modeFilter" class="field-input mono text-xs">
+            <option value="ALL">Trade Mode: All</option>
+            <option value="BARTER">Barter Only</option>
+            <option value="TOPUP">Swap + Top-Up</option>
+            <option value="SELL">Sell</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Listings Grid -->
+      <div id="listingsGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="col-span-full surface hairline p-10 text-center mono text-xs uppercase tracking-[0.14em] muted">
+          Loading textbook listings...
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. 02 · RECENT GUIDES ==================== -->
+    <section id="guides" class="py-16 sm:py-20 hairline-b">
+      <div class="flex flex-wrap items-baseline justify-between gap-4 mb-8">
+        <div>
+          <span class="mono text-[11px] uppercase tracking-[0.16em] muted block mb-2">02 &middot; RECENT GUIDES</span>
+          <h2 class="serif text-4xl leading-tight">Parent Exchange Notes</h2>
+        </div>
+        <span class="mono text-[10px] uppercase tracking-[0.14em] muted">Click any guide to read</span>
+      </div>
+
+      <div id="guidesList" class="hairline-t"></div>
+    </section>
+
+    <!-- ==================== 7. SWISS-EDITORIAL FOOTER ==================== -->
+    <footer>
+      <div class="py-12 grid grid-cols-2 md:grid-cols-4 gap-8">
+        <div class="col-span-2 md:col-span-1">
+          <div class="mono text-xs font-semibold tracking-[0.15em] uppercase mb-2">KITABUSWAP</div>
+          <p class="text-sm muted max-w-xs leading-relaxed">
+            Helping Kenyan parents swap, top up, and save on KICD-approved CBE textbooks every school transition.
+          </p>
+        </div>
+
+        <div>
+          <div class="mono text-[10px] uppercase tracking-[0.16em] muted mb-3">INDEX</div>
+          <ul class="space-y-2 text-sm">
+            <li><a href="#top" class="hover:underline">Overview</a></li>
+            <li><a href="#listings" class="hover:underline">Listings &amp; Matches</a></li>
+            <li><a href="#guides" class="hover:underline">Recent Guides</a></li>
+            <li><button type="button" onclick="openListDrawer()" class="hover:underline cursor-pointer">List Your Books</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="mono text-[10px] uppercase tracking-[0.16em] muted mb-3">REGIONS</div>
+          <ul class="space-y-2 text-sm">
+            <li><button type="button" onclick="filterCountyQuick('Mombasa')" class="hover:underline cursor-pointer">Mombasa</button></li>
+            <li><button type="button" onclick="filterCountyQuick('Nairobi')" class="hover:underline cursor-pointer">Nairobi</button></li>
+            <li><button type="button" onclick="filterCountyQuick('Nakuru')" class="hover:underline cursor-pointer">Nakuru</button></li>
+            <li><button type="button" onclick="filterCountyQuick('Kisumu')" class="hover:underline cursor-pointer">Kisumu</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="mono text-[10px] uppercase tracking-[0.16em] muted mb-3">LEGAL</div>
+          <ul class="space-y-2 text-sm">
+            <li><button type="button" onclick="openGuide('g1')" class="hover:underline cursor-pointer">Edition Policy</button></li>
+            <li><button type="button" onclick="openGuide('g2')" class="hover:underline cursor-pointer">Safe Meetups</button></li>
+            <li><button type="button" onclick="openGuide('g3')" class="hover:underline cursor-pointer">Privacy Notice</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="py-6 hairline-t mono text-[10px] uppercase tracking-[0.13em] muted flex flex-wrap items-center justify-between gap-3">
+        <span>&copy; 2026 KITABUSWAP &middot; KENYA CBE TEXTBOOK EXCHANGE</span>
+        <span>FIREBASE AUTH &amp; CLOUD FIRESTORE</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ==================== AUTH MODAL (GOOGLE + EMAIL/PASSWORD) ==================== -->
+  <div id="authModal" class="modal-wrap" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="surface hairline w-full max-w-md p-6 sm:p-8 relative max-h-[92vh] overflow-y-auto">
+      <button id="closeAuthModal" type="button" class="btn-ghost mono text-[10px] uppercase tracking-[0.12em] px-2.5 py-1 rounded-full absolute top-5 right-5">
+        Close &times;
+      </button>
+
+      <div class="mono text-[10px] uppercase tracking-[0.15em] muted mb-1">KitabuSwap Account</div>
+      <h3 id="authModalTitle" class="serif text-3xl mb-4">Sign in to continue</h3>
+
+      <!-- Inline Error Box -->
+      <div id="authError" class="hidden mb-4 p-3 hairline text-xs" style="border-color: var(--danger); color: var(--danger);"></div>
+
+      <!-- Google Sign-In Button -->
+      <button
+        id="googleSignInBtn"
+        type="button"
+        class="btn-ghost w-full py-2.5 px-4 flex items-center justify-center gap-2.5 mono text-[11px] uppercase tracking-[0.1em] mb-5"
+      >
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+        </svg>
+        <span>Continue with Google</span>
+      </button>
+
+      <div class="flex items-center gap-3 mb-5">
+        <div class="flex-1 hairline-t"></div>
+        <span class="mono text-[10px] uppercase tracking-[0.14em] muted">or email</span>
+        <div class="flex-1 hairline-t"></div>
+      </div>
+
+      <!-- Mode Switch Tabs -->
+      <div class="grid grid-cols-2 hairline mb-5">
+        <button id="tabLoginBtn" type="button" class="py-2 mono text-[10px] uppercase tracking-[0.12em] cursor-pointer" style="background: var(--forest); color: var(--forest-ink);">Login</button>
+        <button id="tabSignupBtn" type="button" class="py-2 mono text-[10px] uppercase tracking-[0.12em] muted cursor-pointer">Create Account</button>
+      </div>
+
+      <!-- Email Login Form -->
+      <form id="loginForm" class="space-y-3.5">
+        <div>
+          <label class="block mono text-[10px] uppercase tracking-[0.12em] muted mb-1">Email</label>
+          <input id="loginEmail" type="email" required placeholder="parent@example.com" class="field-input" />
+        </div>
+        <div>
+          <label class="block mono text-[10px] uppercase tracking-[0.12em] muted mb-1">Password</label>
+          <input id="loginPassword" type="password" required placeholder="Your password" class="field-input" />
+        </div>
+        <button id="loginSubmitBtn" type="submit" class="btn-primary w-full py-3 mono text-[11px] uppercase tracking-[0.14em]">
+          Sign In &rarr;
+        </button>
+      </form>
+
+      <!-- Email Sign-Up Form -->
+      <form id="signupForm" class="space-y-3.5 hidden">
+        <div>
+          <label class="block mono text-[10px] uppercase tracking-[0.12em] muted mb-1">Full Name</label>
+          <input id="signupName" type="text" required placeholder="e.g. Amina Hassan" class="field-input" />
+        </div>
+        <div>
+          <label class="block mono text-[10px] uppercase tracking-[0.12em] muted mb-1">Email</label>
+          <input id="signupEmail" type="email" required placeholder="parent@example.com" class="field-input" />
+        </div>
+        <div>
+          <label class="block mono text-[10px] uppercase tracking-[0.12em] muted mb-1">Password (min 6 chars)</label>
+          <input id="signupPassword" type="password" minlength="6" required placeholder="Create password" class="field-input" />
+        </div>
+        <button id="signupSubmitBtn" type="submit" class="btn-primary w-full py-3 mono text-[11px] uppercase tracking-[0.14em]">
+          Create Account &rarr;
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 5. LIST YOUR BOOKS SLIDE-OVER DRAWER ==================== -->
+  <div id="listBackdrop" class="backdrop"></div>
+  <aside id="listDrawer" class="drawer p-6 sm:p-7" aria-label="List your books" aria-hidden="true">
+    <div class="flex items-center justify-between pb-4 hairline-b">
+      <div>
+        <span class="mono text-[10px] uppercase tracking-[0.14em] muted block">Publish To Firestore</span>
+        <h3 class="serif text-2xl">List Your Books</h3>
+      </div>
+      <button id="closeListDrawer" type="button" class="btn-ghost mono text-[10px] uppercase tracking-[0.12em] px-2.5 py-1 rounded-full">
+        Close &times;
+      </button>
+    </div>
+
+    <form id="listBookForm" class="mt-5 space-y-3.5">
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">County</label>
+          <select id="lbCounty" class="field-input">
+            <option value="Mombasa">Mombasa</option>
+            <option value="Nairobi">Nairobi</option>
+            <option value="Nakuru">Nakuru</option>
+            <option value="Kisumu">Kisumu</option>
+          </select>
+        </div>
+        <div>
+          <label class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">Town / Estate</label>
+          <input id="lbTown" type="text" required placeholder="e.g. Bamburi" class="field-input" />
+        </div>
+      </div>
+
+      <div class="pt-2 hairline-t mono text-[10px] uppercase tracking-[0.14em]" style="color: var(--forest);">HAVE &mdash; Outgrown Textbook</div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">Have Grade</label>
+          <select id="lbHaveGrade" class="field-input">
+            <option value="Grade 6">Grade 6</option>
+            <option value="Grade 7" selected>Grade 7</option>
+            <option value="Grade 8">Grade 8</option>
+            <option value="Grade 9">Grade 9</option>
+            <option value="Grade 10">Grade 10</option>
+          </select>
+        </div>
+        <div>
+          <label class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">Have Subject</label>
+          <input id="lbHaveSubject" type="text" required placeholder="e.g. Mathematics" class="field-input" />
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">Publisher (KICD)</label>
+          <input id="lbHavePublisher" type="text" required placeholder="e.g. Mentor" class="field-input" />
+        </div>
+        <div>
+          <label class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">Condition</label>
+          <select id="lbCondition" class="field-input">
+            <option value="Like New">Like New</option>
+            <option value="Good" selected>Good</option>
+            <option value="Gently Used">Gently Used</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="pt-2 hairline-t mono text-[10px] uppercase tracking-[0.14em]" style="color: var(--clay);">WANT &mdash; Next Grade Need</div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">Want Grade</label>
+          <select id="lbWantGrade" class="field-input">
+            <option value="Grade 6">Grade 6</option>
+            <option value="Grade 7">Grade 7</option>
+            <option value="Grade 8" selected>Grade 8</option>
+            <option value="Grade 9">Grade 9</option>
+            <option value="Grade 10">Grade 10</option>
+            <option value="Any / Cash Only">Cash Only</option>
+          </select>
+        </div>
+        <div>
+          <label class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">Want Subject</label>
+          <input id="lbWantSubject" type="text" placeholder="e.g. Integrated Science" class="field-input" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">Trade Mode</label>
+          <select id="lbTradeMode" class="field-input">
+            <option value="BARTER">Barter Only</option>
+            <option value="TOPUP">Swap + Top-Up</option>
+            <option value="SELL">Sell</option>
+          </select>
+        </div>
+        <div>
+          <label class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">Price / Top-Up (KES)</label>
+          <input id="lbPrice" type="number" min="0" step="50" value="0" class="field-input" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">Notes (Optional)</label>
+        <textarea id="lbNotes" rows="2" placeholder="Edition details, neatness, or preferred meetup spot" class="field-input"></textarea>
+      </div>
+
+      <button id="lbSubmitBtn" type="submit" class="btn-primary w-full py-3 mono text-[11px] uppercase tracking-[0.14em] mt-2">
+        Publish Listing &rarr;
+      </button>
+    </form>
+  </aside>
+
+  <!-- ==================== DETAIL & PROPOSAL MODAL ==================== -->
+  <div id="detailModal" class="modal-wrap" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="surface hairline w-full max-w-lg p-6 sm:p-8 relative max-h-[92vh] overflow-y-auto">
+      <button id="closeDetailModal" type="button" class="btn-ghost mono text-[10px] uppercase tracking-[0.12em] px-2.5 py-1 rounded-full absolute top-5 right-5">
+        Close &times;
+      </button>
+
+      <div id="detailBadges" class="flex flex-wrap gap-2 mb-3"></div>
+      <h3 id="detailTitle" class="serif text-3xl leading-snug pr-16"></h3>
+      <p id="detailMeta" class="mono text-[11px] uppercase tracking-[0.1em] muted mt-1"></p>
+
+      <div class="grid grid-cols-2 gap-3 my-5 p-4 subtle hairline">
+        <div>
+          <span class="mono text-[10px] uppercase tracking-[0.12em] block" style="color: var(--forest);">HAVE</span>
+          <span id="detailHave" class="text-sm font-medium block mt-0.5"></span>
+        </div>
+        <div>
+          <span class="mono text-[10px] uppercase tracking-[0.12em] block" style="color: var(--clay);">WANT</span>
+          <span id="detailWant" class="text-sm font-medium block mt-0.5"></span>
+        </div>
+      </div>
+
+      <p id="detailNotes" class="text-sm muted leading-relaxed mb-5"></p>
+
+      <form id="proposalForm" class="pt-4 hairline-t space-y-3">
+        <div class="mono text-[10px] uppercase tracking-[0.14em] muted">Send Swap / Buy Proposal</div>
+        <div class="grid grid-cols-2 gap-3">
+          <input id="propPhone" type="tel" required placeholder="WhatsApp / Phone (07...)" class="field-input" />
+          <input id="propCash" type="number" min="0" step="50" value="0" placeholder="Cash top-up (KES)" class="field-input" />
+        </div>
+        <input id="propOfferedBook" type="text" placeholder="Book you are offering (e.g. Grade 8 Science)" class="field-input" />
+        <input id="propMessage" type="text" required placeholder="Short note &amp; preferred daytime meetup spot" class="field-input" />
+        <button id="propSubmitBtn" type="submit" class="btn-primary w-full py-3 mono text-[11px] uppercase tracking-[0.14em]">
+          Send Proposal &rarr;
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 6. FULL-SCREEN EDITORIAL READER ==================== -->
+  <div id="noteReader" class="note-reader" aria-hidden="true">
+    <header class="sticky top-0 z-10 px-5 sm:px-8 py-4 hairline-b flex items-center justify-between gap-4 mono text-[11px] uppercase tracking-[0.12em]" style="background-color: var(--bg);">
+      <button id="closeNoteReader" type="button" class="btn-ghost px-3.5 py-1.5 rounded-full">&larr; All Guides</button>
+      <span>&bull; KITABUSWAP</span>
+      <span id="noteReaderMeta" class="muted"></span>
+    </header>
+    <article id="noteReaderBody" class="max-w-2xl mx-auto px-6 pt-12"></article>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite">Notice</div>
+
+  <!-- ==================== FIREBASE v11.10.0 INTEGRATION ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      updateProfile,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      addDoc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAVwHZsCMwCejjzu0_-IzVgDE85sLLGIas",
+      authDomain: "kitabuswap.firebaseapp.com",
+      projectId: "kitabuswap",
+      storageBucket: "kitabuswap.firebasestorage.app",
+      messagingSenderId: "1079306391774",
+      appId: "1:1079306391774:web:9781dc4545dfb03a9f724f",
+      measurementId: "G-7ERQF2T4QG"
+    };
+
+    let auth = null;
+    let db = null;
+    let googleProvider = null;
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+      googleProvider = new GoogleAuthProvider();
+      googleProvider.setCustomParameters({ prompt: "select_account" });
+    } catch (err) {
+      console.error("Firebase init failed:", err);
+    }
+
+    // Demo fallback listings (shown only when Firestore is empty or unreachable)
+    const DEMO_LISTINGS = [
+      {
+        id: "demo-1",
+        ownerId: "demo-a",
+        ownerName: "Amina Hassan",
+        county: "Mombasa",
+        town: "Bamburi",
+        haveGrade: "Grade 7",
+        haveSubject: "Mathematics",
+        havePublisher: "Mentor",
+        wantGrade: "Grade 8",
+        wantSubject: "Integrated Science",
+        condition: "Like New",
+        tradeMode: "BARTER",
+        price: 0,
+        notes: "Clean cover, no pen markings. Happy to meet near City Mall Nyali or Bamburi Stage.",
+        isDemo: true
+      },
+      {
+        id: "demo-2",
+        ownerId: "demo-b",
+        ownerName: "Hassan Omar",
+        county: "Mombasa",
+        town: "Nyali",
+        haveGrade: "Grade 8",
+        haveSubject: "Integrated Science",
+        havePublisher: "Oxford",
+        wantGrade: "Grade 7",
+        wantSubject: "Mathematics",
+        condition: "Good",
+        tradeMode: "TOPUP",
+        price: 200,
+        notes: "Complete pages, lightly used last term.",
+        isDemo: true
+      },
+      {
+        id: "demo-3",
+        ownerId: "demo-c",
+        ownerName: "Faith Njeri",
+        county: "Nairobi",
+        town: "Westlands",
+        haveGrade: "Grade 9",
+        haveSubject: "Kiswahili",
+        havePublisher: "Longhorn",
+        wantGrade: "Any / Cash Only",
+        wantSubject: "",
+        condition: "Like New",
+        tradeMode: "SELL",
+        price: 650,
+        notes: "KICD approved edition in great condition.",
+        isDemo: true
+      },
+      {
+        id: "demo-4",
+        ownerId: "demo-d",
+        ownerName: "Peter Kamau",
+        county: "Nakuru",
+        town: "Milimani",
+        haveGrade: "Grade 10",
+        haveSubject: "Biology",
+        havePublisher: "KLB",
+        wantGrade: "Grade 10",
+        wantSubject: "Chemistry",
+        condition: "Good",
+        tradeMode: "BARTER",
+        price: 0,
+        notes: "Direct swap preferred around Nakuru CBD or Milimani.",
+        isDemo: true
+      },
+      {
+        id: "demo-5",
+        ownerId: "demo-e",
+        ownerName: "Grace Wanjiku",
+        county: "Kisumu",
+        town: "Milimani",
+        haveGrade: "Grade 6",
+        haveSubject: "English",
+        havePublisher: "Moran",
+        wantGrade: "Grade 7",
+        wantSubject: "Social Studies",
+        condition: "Gently Used",
+        tradeMode: "TOPUP",
+        price: 150,
+        notes: "All chapters intact with tidy notes.",
+        isDemo: true
+      }
+    ];
+
+    // App State
+    let currentUser = null;
+    let listings = [...DEMO_LISTINGS];
+    let usingDemoFallback = true;
+    let activeListing = null;
+
+    // Elements
+    const toastEl = document.getElementById("toast");
+    const dbStatus = document.getElementById("dbStatus");
+    const listingCount = document.getElementById("listingCount");
+    const listingsGrid = document.getElementById("listingsGrid");
+    const searchInput = document.getElementById("searchInput");
+    const countyFilter = document.getElementById("countyFilter");
+    const gradeFilter = document.getElementById("gradeFilter");
+    const modeFilter = document.getElementById("modeFilter");
+
+    // Toast helper
+    let toastTimer = null;
+    function showToast(msg, isError = false) {
+      toastEl.textContent = msg;
+      toastEl.classList.toggle("error", isError);
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2800);
+    }
+
+    // Theme toggle persisted via data-theme="light|dark" in localStorage
+    const themeToggle = document.getElementById("themeToggle");
+    function setTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      themeToggle.textContent = theme === "dark" ? "Light" : "Dark";
+      try { localStorage.setItem("kitabuswap_theme", theme); } catch (_) {}
+    }
+    try {
+      setTheme(localStorage.getItem("kitabuswap_theme") || "light");
+    } catch (_) {
+      setTheme("light");
+    }
+    themeToggle.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme") || "light";
+      setTheme(current === "dark" ? "light" : "dark");
+    });
+
+    // Slide-over Menu Drawer
+    const menuBackdrop = document.getElementById("menuBackdrop");
+    const menuDrawer = document.getElementById("menuDrawer");
+    function openMenu() {
+      menuBackdrop.classList.add("open");
+      menuDrawer.classList.add("open");
+      menuDrawer.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+    function closeMenu() {
+      menuBackdrop.classList.remove("open");
+      menuDrawer.classList.remove("open");
+      menuDrawer.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+    document.getElementById("menuBtn").addEventListener("click", openMenu);
+    document.getElementById("closeMenuBtn").addEventListener("click", closeMenu);
+    menuBackdrop.addEventListener("click", closeMenu);
+    document.querySelectorAll(".menu-link").forEach(a => a.addEventListener("click", closeMenu));
+
+    // Auth Modal Controls
+    const authModal = document.getElementById("authModal");
+    const authError = document.getElementById("authError");
+    const loginForm = document.getElementById("loginForm");
+    const signupForm = document.getElementById("signupForm");
+    const tabLoginBtn = document.getElementById("tabLoginBtn");
+    const tabSignupBtn = document.getElementById("tabSignupBtn");
+    const authModalTitle = document.getElementById("authModalTitle");
+
+    function showAuthError(msg) {
+      if (!msg) {
+        authError.classList.add("hidden");
+        authError.textContent = "";
+        return;
+      }
+      authError.textContent = msg;
+      authError.classList.remove("hidden");
+    }
+
+    function friendlyAuthError(err) {
+      const code = err?.code || "";
+      if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
+        return "Invalid email or password. Please try again.";
+      }
+      if (code === "auth/email-already-in-use") {
+        return "That email already has an account. Switch to Login.";
+      }
+      if (code === "auth/weak-password") {
+        return "Password should be at least 6 characters.";
+      }
+      if (code === "auth/network-request-failed") {
+        return "Network error. Please check your internet connection.";
+      }
+      return err?.message || "Authentication failed. Please try again.";
+    }
+
+    function switchAuthTab(mode) {
+      showAuthError("");
+      const isLogin = mode === "login";
+      loginForm.classList.toggle("hidden", !isLogin);
+      signupForm.classList.toggle("hidden", isLogin);
+      authModalTitle.textContent = isLogin ? "Sign in to continue" : "Create parent account";
+      tabLoginBtn.style.background = isLogin ? "var(--forest)" : "transparent";
+      tabLoginBtn.style.color = isLogin ? "var(--forest-ink)" : "var(--muted)";
+      tabSignupBtn.style.background = !isLogin ? "var(--forest)" : "transparent";
+      tabSignupBtn.style.color = !isLogin ? "var(--forest-ink)" : "var(--muted)";
+    }
+
+    window.openAuthModal = function (mode = "login") {
+      closeMenu();
+      switchAuthTab(mode);
+      authModal.classList.add("open");
+      document.body.style.overflow = "hidden";
+    };
+    function closeAuthModal() {
+      authModal.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    tabLoginBtn.addEventListener("click", () => switchAuthTab("login"));
+    tabSignupBtn.addEventListener("click", () => switchAuthTab("signup"));
+    document.getElementById("headerSignInBtn").addEventListener("click", () => openAuthModal("login"));
+    document.getElementById("closeAuthModal").addEventListener("click", closeAuthModal);
+    authModal.addEventListener("click", (e) => { if (e.target === authModal) closeAuthModal(); });
+
+    // List Your Books Drawer
+    const listBackdrop = document.getElementById("listBackdrop");
+    const listDrawer = document.getElementById("listDrawer");
+    window.openListDrawer = function () {
+      closeMenu();
+      if (!currentUser) {
+        showToast("Please sign in to list your books");
+        openAuthModal("login");
+        return;
+      }
+      listBackdrop.classList.add("open");
+      listDrawer.classList.add("open");
+      listDrawer.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    };
+    function closeListDrawer() {
+      listBackdrop.classList.remove("open");
+      listDrawer.classList.remove("open");
+      listDrawer.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+    document.getElementById("heroListBtn").addEventListener("click", openListDrawer);
+    document.getElementById("headerListBtn").addEventListener("click", openListDrawer);
+    document.getElementById("menuListBtn").addEventListener("click", openListDrawer);
+    document.getElementById("closeListDrawer").addEventListener("click", closeListDrawer);
+    listBackdrop.addEventListener("click", closeListDrawer);
+
+    // Sync user profile to Firestore users/{uid}
+    async function saveUserProfile(user) {
+      if (!db || !user) return;
+      try {
+        await setDoc(doc(db, "users", user.uid), {
+          uid: user.uid,
+          displayName: user.displayName || user.email?.split("@")[0] || "Parent",
+          email: user.email || "",
+          photoURL: user.photoURL || "",
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+      } catch (err) {
+        console.warn("Profile sync skipped:", err.message);
+      }
+    }
+
+    // Update Header Auth UI
+    function updateHeaderAuth(user) {
+      const guestEl = document.getElementById("headerGuestControls");
+      const userEl = document.getElementById("headerUserControls");
+      const menuAuthLabel = document.getElementById("menuAuthLabel");
+
+      if (user) {
+        guestEl.classList.add("hidden");
+        userEl.classList.remove("hidden");
+        userEl.classList.add("flex");
+        const name = user.displayName || user.email?.split("@")[0] || "Parent";
+        document.getElementById("headerUserName").textContent = name.split(" ")[0];
+        document.getElementById("headerAvatar").textContent = name.charAt(0).toUpperCase();
+        menuAuthLabel.textContent = "Sign Out";
+      } else {
+        guestEl.classList.remove("hidden");
+        userEl.classList.add("hidden");
+        userEl.classList.remove("flex");
+        menuAuthLabel.textContent = "Sign In / Join";
+      }
+      renderListings();
+    }
+
+    // Firebase Auth Actions
+    if (auth) {
+      onAuthStateChanged(auth, (user) => {
+        currentUser = user;
+        updateHeaderAuth(user);
+        if (user) saveUserProfile(user);
+      });
+    }
+
+    document.getElementById("googleSignInBtn").addEventListener("click", async () => {
+      if (!auth || !googleProvider) return;
+      showAuthError("");
+      try {
+        const res = await signInWithPopup(auth, googleProvider);
+        await saveUserProfile(res.user);
+        closeAuthModal();
+        showToast("Signed in with Google");
+      } catch (err) {
+        if (err.code === "auth/popup-closed-by-user") return;
+        showAuthError(friendlyAuthError(err));
+      }
+    });
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!auth) return;
+      showAuthError("");
+      const btn = document.getElementById("loginSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Signing in...";
+      try {
+        await signInWithEmailAndPassword(
+          auth,
+          document.getElementById("loginEmail").value.trim(),
+          document.getElementById("loginPassword").value
+        );
+        loginForm.reset();
+        closeAuthModal();
+        showToast("Welcome back!");
+      } catch (err) {
+        showAuthError(friendlyAuthError(err));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Sign In →";
+      }
+    });
+
+    signupForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!auth) return;
+      showAuthError("");
+      const btn = document.getElementById("signupSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Creating account...";
+      try {
+        const name = document.getElementById("signupName").value.trim();
+        const email = document.getElementById("signupEmail").value.trim();
+        const password = document.getElementById("signupPassword").value;
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        await updateProfile(cred.user, { displayName: name });
+        await saveUserProfile(cred.user);
+        signupForm.reset();
+        closeAuthModal();
+        showToast("Account created!");
+      } catch (err) {
+        showAuthError(friendlyAuthError(err));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Create Account →";
+      }
+    });
+
+    async function handleSignOut() {
+      if (!auth) return;
+      try {
+        await signOut(auth);
+        closeMenu();
+        showToast("Signed out");
+      } catch (err) {
+        showToast("Could not sign out", true);
+      }
+    }
+    document.getElementById("headerSignOutBtn").addEventListener("click", handleSignOut);
+    document.getElementById("menuAuthBtn").addEventListener("click", () => {
+      if (currentUser) handleSignOut();
+      else openAuthModal("login");
+    });
+
+    // Real-Time Cloud Firestore Listener for `listings`
+    if (db) {
+      const q = query(collection(db, "listings"), orderBy("createdAt", "desc"));
+      onSnapshot(
+        q,
+        (snapshot) => {
+          const remote = [];
+          snapshot.forEach(d => remote.push({ id: d.id, ...d.data() }));
+          if (remote.length > 0) {
+            listings = remote;
+            usingDemoFallback = false;
+            dbStatus.innerHTML = `<span class="live-dot"></span> Live Firestore (${remote.length})`;
+          } else {
+            listings = [...DEMO_LISTINGS];
+            usingDemoFallback = true;
+            dbStatus.innerHTML = `<span class="live-dot"></span> Demo Samples (Sign in to post first live book)`;
+          }
+          renderListings();
+        },
+        (err) => {
+          console.warn("Firestore snapshot fallback:", err.message);
+          listings = [...DEMO_LISTINGS];
+          usingDemoFallback = true;
+          dbStatus.textContent = "Demo Samples (Firestore offline/restricted)";
+          renderListings();
+        }
+      );
+    }
+
+    // Create Listing -> Firestore `listings`
+    document.getElementById("listBookForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser || !db) {
+        openAuthModal("login");
+        return;
+      }
+      const btn = document.getElementById("lbSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Publishing...";
+      try {
+        await addDoc(collection(db, "listings"), {
+          ownerId: currentUser.uid,
+          ownerName: currentUser.displayName || currentUser.email?.split("@")[0] || "Parent",
+          ownerEmail: currentUser.email || "",
+          county: document.getElementById("lbCounty").value,
+          town: document.getElementById("lbTown").value.trim(),
+          haveGrade: document.getElementById("lbHaveGrade").value,
+          haveSubject: document.getElementById("lbHaveSubject").value.trim(),
+          havePublisher: document.getElementById("lbHavePublisher").value.trim(),
+          wantGrade: document.getElementById("lbWantGrade").value,
+          wantSubject: document.getElementById("lbWantSubject").value.trim(),
+          condition: document.getElementById("lbCondition").value,
+          tradeMode: document.getElementById("lbTradeMode").value,
+          price: Number(document.getElementById("lbPrice").value) || 0,
+          notes: document.getElementById("lbNotes").value.trim(),
+          createdAt: serverTimestamp()
+        });
+        e.target.reset();
+        closeListDrawer();
+        showToast("Listing published to Firestore!");
+        document.getElementById("listings").scrollIntoView({ behavior: "smooth" });
+      } catch (err) {
+        showToast(err.message || "Could not publish listing", true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Publish Listing →";
+      }
+    });
+
+    // Delete Own Listing -> Firestore
+    window.deleteListing = async function (e, id) {
+      e.stopPropagation();
+      if (!currentUser || !db) return;
+      try {
+        await deleteDoc(doc(db, "listings", id));
+        showToast("Listing deleted");
+      } catch (err) {
+        showToast(err.message || "Could not delete listing", true);
+      }
+    };
+
+    // Trade Mode Badge helper
+    function modeBadge(mode, price) {
+      if (mode === "BARTER") return `<span class="badge-forest mono text-[10px] uppercase tracking-[0.08em] px-2.5 py-0.5 rounded-full">Barter Only</span>`;
+      if (mode === "TOPUP") return `<span class="badge-clay mono text-[10px] uppercase tracking-[0.08em] px-2.5 py-0.5 rounded-full">Swap + KES ${price}</span>`;
+      return `<span class="badge-neutral mono text-[10px] uppercase tracking-[0.08em] px-2.5 py-0.5 rounded-full">KES ${Number(price || 0).toLocaleString()}</span>`;
+    }
+
+    // Render Listings Grid
+    function renderListings() {
+      const q = searchInput.value.trim().toLowerCase();
+      const county = countyFilter.value;
+      const grade = gradeFilter.value;
+      const mode = modeFilter.value;
+
+      const filtered = listings.filter(item => {
+        if (county !== "ALL" && item.county !== county) return false;
+        if (grade !== "ALL" && item.haveGrade !== grade) return false;
+        if (mode !== "ALL" && item.tradeMode !== mode) return false;
+        if (q) {
+          const hay = `${item.haveGrade} ${item.haveSubject} ${item.havePublisher} ${item.wantGrade} ${item.wantSubject} ${item.county} ${item.town} ${item.notes || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      listingCount.textContent = `${filtered.length} ${usingDemoFallback ? "Sample" : "Live"} Listing${filtered.length === 1 ? "" : "s"}`;
+
+      if (!filtered.length) {
+        listingsGrid.innerHTML = `<div class="col-span-full surface hairline p-10 text-center mono text-xs uppercase tracking-[0.12em] muted">No listings match your filters.</div>`;
+        return;
+      }
+
+      listingsGrid.innerHTML = filtered.map(item => {
+        const isOwner = currentUser && !item.isDemo && item.ownerId === currentUser.uid;
+        return `
+          <article class="listing-card p-5 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <span class="mono text-[10px] uppercase tracking-[0.12em] muted">${item.town}, ${item.county}</span>
+                ${modeBadge(item.tradeMode, item.price)}
+              </div>
+
+              ${item.isDemo ? `<span class="inline-block mb-2 mono text-[9px] uppercase tracking-[0.12em] badge-neutral px-2 py-0.5">Demo Sample</span>` : ""}
+
+              <div class="space-y-2.5 my-2">
+                <div class="p-3 subtle hairline">
+                  <span class="mono text-[9px] uppercase tracking-[0.14em] block" style="color: var(--forest);">HAVE &middot; ${item.condition}</span>
+                  <div class="serif text-xl leading-snug mt-0.5">${item.haveGrade} ${item.haveSubject}</div>
+                  <div class="mono text-[10px] uppercase muted mt-0.5">${item.havePublisher}</div>
+                </div>
+                <div class="p-3 hairline">
+                  <span class="mono text-[9px] uppercase tracking-[0.14em] block" style="color: var(--clay);">WANT</span>
+                  <div class="text-sm font-medium mt-0.5">${item.wantGrade}${item.wantSubject ? ` · ${item.wantSubject}` : ""}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-3 hairline-t flex items-center justify-between gap-2">
+              ${isOwner
+                ? `<button type="button" onclick="deleteListing(event, '${item.id}')" class="mono text-[10px] uppercase tracking-[0.1em] px-2.5 py-1 hairline cursor-pointer" style="color: var(--danger);">Delete</button>`
+                : `<span class="mono text-[10px] uppercase muted truncate">${item.ownerName || "Parent"}</span>`
+              }
+              <button type="button" onclick="openDetail('${item.id}')" class="btn-ghost mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5 shrink-0">
+                Propose Swap &rarr;
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    searchInput.addEventListener("input", renderListings);
+    countyFilter.addEventListener("change", renderListings);
+    gradeFilter.addEventListener("change", renderListings);
+    modeFilter.addEventListener("change", renderListings);
+
+    window.filterCountyQuick = function (county) {
+      countyFilter.value = county;
+      renderListings();
+      document.getElementById("listings").scrollIntoView({ behavior: "smooth" });
+    };
+
+    // Detail & Proposal Modal
+    const detailModal = document.getElementById("detailModal");
+    window.openDetail = function (id) {
+      const item = listings.find(l => l.id === id);
+      if (!item) return;
+      activeListing = item;
+      document.getElementById("detailBadges").innerHTML = `${modeBadge(item.tradeMode, item.price)} <span class="badge-neutral mono text-[10px] uppercase px-2.5 py-0.5 rounded-full">${item.condition}</span>`;
+      document.getElementById("detailTitle").textContent = `${item.haveGrade} ${item.haveSubject}`;
+      document.getElementById("detailMeta").textContent = `${item.havePublisher} · ${item.town}, ${item.county} · ${item.ownerName || "Parent"}`;
+      document.getElementById("detailHave").textContent = `${item.haveGrade} ${item.haveSubject} (${item.havePublisher})`;
+      document.getElementById("detailWant").textContent = `${item.wantGrade}${item.wantSubject ? ` · ${item.wantSubject}` : ""}`;
+      document.getElementById("detailNotes").textContent = item.notes || "No additional notes provided.";
+      detailModal.classList.add("open");
+      document.body.style.overflow = "hidden";
+    };
+    function closeDetail() {
+      detailModal.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+    document.getElementById("closeDetailModal").addEventListener("click", closeDetail);
+    detailModal.addEventListener("click", (e) => { if (e.target === detailModal) closeDetail(); });
+
+    document.getElementById("proposalForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) {
+        closeDetail();
+        showToast("Please sign in to send a proposal");
+        openAuthModal("login");
+        return;
+      }
+      if (!activeListing || !db) return;
+      const btn = document.getElementById("propSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Sending...";
+      try {
+        await addDoc(collection(db, "proposals"), {
+          listingId: activeListing.id,
+          listingTitle: `${activeListing.haveGrade} ${activeListing.haveSubject}`,
+          receiverId: activeListing.ownerId,
+          senderId: currentUser.uid,
+          senderName: currentUser.displayName || currentUser.email?.split("@")[0] || "Parent",
+          senderPhone: document.getElementById("propPhone").value.trim(),
+          offeredBook: document.getElementById("propOfferedBook").value.trim(),
+          cashTopUp: Number(document.getElementById("propCash").value) || 0,
+          message: document.getElementById("propMessage").value.trim(),
+          createdAt: serverTimestamp()
+        });
+        e.target.reset();
+        closeDetail();
+        showToast("Swap proposal sent!");
+      } catch (err) {
+        showToast(err.message || "Could not send proposal", true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Send Proposal →";
+      }
+    });
+
+    // Editorial Guides & Full-Screen Reader (#noteReader)
+    const GUIDES = [
+      {
+        id: "g1",
+        date: "DEC 2026",
+        category: "EDITIONS",
+        readTime: "3 MIN READ",
+        title: "Verifying KICD-approved editions before agreeing to a swap",
+        excerpt: "How to confirm publisher, strand order, and intact workbook pages during grade transitions.",
+        intro: [
+          "Every January, many Kenyan schools specify exact publishers—such as Mentor, KLB, Oxford, Moran, or Longhorn. Confirming the exact edition before traveling saves time and keeps swaps fair."
+        ],
+        sections: [
+          {
+            heading: "Check the cover and imprint page",
+            paragraphs: [
+              "Always match the subject name, grade level, and publisher listed on your child's school booklist. Flip through to verify that no key workbook pages are torn or heavily filled in."
+            ]
+          }
+        ]
+      },
+      {
+        id: "g2",
+        date: "DEC 2026",
+        category: "SAFETY",
+        readTime: "2 MIN READ",
+        title: "Safe daytime handoff spots in Mombasa, Nairobi & Nakuru",
+        excerpt: "Practical meetup tips that keep both parents safe and cut down on unnecessary fare.",
+        intro: [
+          "KitabuSwap matches parents within the same county so you can complete exchanges locally—around school gates, town centers, shopping malls, or busy bookshops."
+        ],
+        sections: [
+          {
+            heading: "Inspect before handing over cash top-ups",
+            paragraphs: [
+              "Meet during daylight hours, inspect both books side by side, and only hand over any agreed cash top-up once both parents are satisfied with the condition."
+            ]
+          }
+        ]
+      },
+      {
+        id: "g3",
+        date: "DEC 2026",
+        category: "PRIVACY",
+        readTime: "2 MIN READ",
+        title: "How your KitabuSwap account and listings are stored",
+        excerpt: "A quick overview of Firebase Authentication and Cloud Firestore privacy.",
+        intro: [
+          "Your account is secured through Firebase Authentication (Google Sign-In or Email/Password). Listings are visible to parents browsing the exchange, while only the listing owner can delete their own posts."
+        ],
+        sections: [
+          {
+            heading: "Share contact details only in proposals",
+            paragraphs: [
+              "Keep your phone number out of public listing notes—only share WhatsApp details inside a direct swap proposal when you are ready to arrange a meetup."
+            ]
+          }
+        ]
+      }
+    ];
+
+    document.getElementById("guidesList").innerHTML = GUIDES.map(g => `
+      <button type="button" onclick="openGuide('${g.id}')" class="w-full text-left py-6 px-2 hairline-b grid md:grid-cols-12 gap-3 items-baseline hover:opacity-75 transition-opacity cursor-pointer">
+        <span class="md:col-span-2 mono text-[11px] uppercase tracking-[0.12em] muted">${g.date}</span>
+        <span class="md:col-span-7">
+          <span class="serif text-2xl sm:text-3xl block leading-snug">${g.title}</span>
+          <span class="text-sm muted block mt-1">${g.excerpt}</span>
+        </span>
+        <span class="md:col-span-3 md:text-right mono text-[10px] uppercase tracking-[0.12em] muted">${g.category} &middot; ${g.readTime}</span>
+      </button>
+    `).join("");
+
+    const noteReader = document.getElementById("noteReader");
+    window.openGuide = function (id) {
+      const g = GUIDES.find(item => item.id === id);
+      if (!g) return;
+      document.getElementById("noteReaderMeta").textContent = `${g.category} · ${g.readTime}`;
+      document.getElementById("noteReaderBody").innerHTML = `
+        <div class="mono text-[11px] uppercase tracking-[0.14em] muted mb-3">${g.date} &middot; ${g.category} &middot; ${g.readTime}</div>
+        <h1 class="serif text-4xl sm:text-5xl leading-tight mb-6">${g.title}</h1>
+        ${g.intro.map(p => `<p class="text-lg leading-relaxed mb-5">${p}</p>`).join("")}
+        ${g.sections.map(s => `<hr /><h2 class="serif text-3xl mb-3">${s.heading}</h2>${s.paragraphs.map(p => `<p class="text-base leading-relaxed muted mb-4">${p}</p>`).join("")}`).join("")}
+      `;
+      noteReader.classList.add("open");
+      noteReader.setAttribute("aria-hidden", "false");
+      noteReader.scrollTop = 0;
+      document.body.style.overflow = "hidden";
+    };
+    function closeGuide() {
+      noteReader.classList.remove("open");
+      noteReader.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+    document.getElementById("closeNoteReader").addEventListener("click", closeGuide);
+
+    // Escape key closes active overlay
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (noteReader.classList.contains("open")) closeGuide();
+        else if (detailModal.classList.contains("open")) closeDetail();
+        else if (listDrawer.classList.contains("open")) closeListDrawer();
+        else if (authModal.classList.contains("open")) closeAuthModal();
+        else if (menuDrawer.classList.contains("open")) closeMenu();
+      }
+    });
+
+    // FIG. 01 · Live Barter Matcher Canvas
+    const canvas = document.getElementById("barterCanvas");
+    const ctx = canvas.getContext("2d");
+    let vizMode = "swap";
+    let animT = 0;
+
+    const VIZ_CONFIG = {
+      swap: {
+        badge: "DIRECT 2-WAY SWAP",
+        left: "G7 MATH",
+        right: "G8 SCIENCE",
+        mid: "EQUAL MATCH",
+        foot: `<span>Grade 7 Math &harr; Grade 8 Science</span><span style="color: var(--forest);">Est. Saved: KES 1,980</span>`
+      },
+      proximity: {
+        badge: "PROXIMITY ZONE",
+        left: "BAMBURI",
+        right: "NYALI",
+        mid: "2.4 KM APART",
+        foot: `<span>Mombasa Local Handoff</span><span style="color: var(--forest);">Low Travel Fare</span>`
+      },
+      savings: {
+        badge: "VALUE COMPARISON",
+        left: "RETAIL: 2,030",
+        right: "SWAP: 0 KES",
+        mid: "SAVE 100%",
+        foot: `<span>Barter vs. Full Retail Price</span><span style="color: var(--clay);">Zero Cash Needed</span>`
+      }
+    };
+
+    document.querySelectorAll(".viz-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        vizMode = btn.dataset.viz;
+        document.querySelectorAll(".viz-btn").forEach(b => {
+          b.className = b === btn
+            ? "viz-btn badge-forest mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5 rounded-full cursor-pointer"
+            : "viz-btn badge-neutral mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5 rounded-full cursor-pointer";
+        });
+        document.getElementById("vizBadge").textContent = VIZ_CONFIG[vizMode].badge;
+        document.getElementById("vizFooter").innerHTML = VIZ_CONFIG[vizMode].foot;
+      });
+    });
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawViz() {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (!w || !h) { requestAnimationFrame(drawViz); return; }
+
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      const forest = isDark ? "#52b788" : "#1b4332";
+      const clay = isDark ? "#f59e0b" : "#b45309";
+      const ink = isDark ? "#f2f2ed" : "#1c1c1a";
+      const surface = isDark ? "#181817" : "#ffffff";
+      const accent = vizMode === "savings" ? clay : forest;
+
+      ctx.clearRect(0, 0, w, h);
+      animT = (animT + 0.01) % 1;
+
+      const lx = w * 0.24;
+      const rx = w * 0.76;
+      const cy = h * 0.56;
+      const cfg = VIZ_CONFIG[vizMode];
+
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(lx + 54, cy);
+      ctx.lineTo(rx - 54, cy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const dx = lx + 54 + (rx - lx - 108) * animT;
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.arc(dx, cy, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      function drawNode(x, y, label, borderCol) {
+        const bw = Math.min(126, w * 0.34);
+        const bh = 36;
+        ctx.fillStyle = surface;
+        ctx.fillRect(x - bw / 2, y - bh / 2, bw, bh);
+        ctx.strokeStyle = borderCol;
+        ctx.lineWidth = 1.25;
+        ctx.strokeRect(x - bw / 2, y - bh / 2, bw, bh);
+        ctx.fillStyle = ink;
+        ctx.font = "600 9.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(label, x, y);
+      }
+
+      drawNode(lx, cy, cfg.left, forest);
+      drawNode(rx, cy, cfg.right, clay);
+      drawNode(w * 0.5, cy - 58, cfg.mid, accent);
+
+      requestAnimationFrame(drawViz);
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    window.addEventListener("load", () => {
+      resizeCanvas();
+      drawViz();
+    });
+  </script>
+</body>
+</html>
