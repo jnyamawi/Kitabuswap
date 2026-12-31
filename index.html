@@ -304,6 +304,13 @@
     </div>
   </header>
 
+  <div id="adminAccessNotice" class="hidden max-w-6xl mx-auto px-5 sm:px-8 pt-3" role="status" aria-live="polite">
+    <div class="surface hairline p-3 flex flex-wrap items-center justify-between gap-3 text-sm">
+      <span id="adminAccessNoticeText" class="muted"></span>
+      <button id="retryAdminCheckBtn" type="button" class="btn-ghost mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5 rounded-full">Retry admin check</button>
+    </div>
+  </div>
+
   <!-- ==================== SLIDE-OVER NAVIGATION DRAWER ==================== -->
   <div id="menuBackdrop" class="backdrop"></div>
   <aside id="menuDrawer" class="drawer p-7 flex flex-col justify-between" aria-label="Main navigation" aria-hidden="true">
@@ -1099,30 +1106,106 @@
       document.getElementById("menuAdminBtn").classList.toggle("hidden", !isAdmin);
     }
 
+    const adminAccessNotice = document.getElementById("adminAccessNotice");
+    const adminAccessNoticeText = document.getElementById("adminAccessNoticeText");
+    const retryAdminCheckBtn = document.getElementById("retryAdminCheckBtn");
+    let activeAdminCheckId = 0;
+
+    function isOfflineError(err) {
+      return !navigator.onLine
+        || err?.code === "unavailable"
+        || /client is offline|offline/i.test(err?.message || "");
+    }
+
+    function setAdminAccessNotice(message = "") {
+      adminAccessNoticeText.textContent = message;
+      adminAccessNotice.classList.toggle("hidden", !message);
+    }
+
+    async function checkAdminAccess(user, maxRetries = 1) {
+      if (!user || !db) return false;
+      const uid = user.uid;
+      const checkId = ++activeAdminCheckId;
+      retryAdminCheckBtn.disabled = true;
+      retryAdminCheckBtn.textContent = "Checking...";
+      try {
+        for (let attempt = 0; attempt <= maxRetries; attempt++) {
+          try {
+            const adminRecord = await getDoc(doc(db, "admins", uid));
+            if (checkId !== activeAdminCheckId || auth.currentUser?.uid !== uid) return false;
+
+            const data = adminRecord.exists() ? adminRecord.data() : null;
+            isAdmin = data?.enabled === true;
+            updateAdminControls();
+            setAdminAccessNotice("");
+            if (!isAdmin) {
+              if (data) {
+                console.info(`admins/${uid} exists, but enabled is not boolean true (got ${typeof data.enabled}: ${String(data.enabled)}).`);
+              } else {
+                console.info(`No admins/${uid} record for the signed-in account.`);
+              }
+            }
+            return isAdmin;
+          } catch (err) {
+            if (checkId !== activeAdminCheckId || auth.currentUser?.uid !== uid) return false;
+            const offline = isOfflineError(err);
+            if (offline && navigator.onLine && attempt < maxRetries) {
+              await new Promise(resolve => setTimeout(resolve, 1500));
+              if (checkId !== activeAdminCheckId || auth.currentUser?.uid !== uid) return false;
+              continue;
+            }
+
+            isAdmin = false;
+            updateAdminControls();
+
+            const message = offline
+              ? "Could not verify admin access: Firestore is offline or blocked. Check your connection, VPN, firewall, or ad blocker (allow firestore.googleapis.com), then retry."
+              : err?.code === "permission-denied"
+                ? "Firestore denied the admin check. Verify the published rules allow this signed-in UID to read admins/{uid}."
+                : "Could not verify admin access. Check your connection and browser console, then retry.";
+            setAdminAccessNotice(message);
+            console.error("Admin access check failed:", err?.code || "unknown error", err?.message);
+            return false;
+          }
+        }
+        return false;
+      } finally {
+        if (checkId === activeAdminCheckId) {
+          retryAdminCheckBtn.disabled = false;
+          retryAdminCheckBtn.textContent = "Retry admin check";
+        }
+      }
+    }
+
     // Firebase Auth Actions
     if (auth) {
       onAuthStateChanged(auth, async (user) => {
         currentUser = user;
         isAdmin = false;
+        setAdminAccessNotice("");
         if (!user) closeAdminDashboard();
         updateHeaderAuth(user);
         updateAdminControls();
         if (user) saveUserProfile(user);
         if (user && db) {
-          try {
-            const adminRecord = await getDoc(doc(db, "admins", user.uid));
-            if (auth.currentUser?.uid === user.uid) {
-              isAdmin = adminRecord.exists() && adminRecord.data().enabled === true;
-            }
-          } catch (err) {
-            console.warn("Admin access check failed:", err.message);
-          }
+          await checkAdminAccess(user);
+        } else if (user) {
+          setAdminAccessNotice("Firebase did not initialize, so admin access could not be verified. Reload and check the browser console.");
         }
         if (auth.currentUser?.uid === user?.uid) updateAdminControls();
       });
     } else {
       updateAdminControls();
     }
+
+    retryAdminCheckBtn.addEventListener("click", () => {
+      if (auth?.currentUser) checkAdminAccess(auth.currentUser, 0);
+    });
+    window.addEventListener("online", () => {
+      if (auth?.currentUser && !isAdmin && !adminAccessNotice.classList.contains("hidden")) {
+        checkAdminAccess(auth.currentUser, 0);
+      }
+    });
 
     document.getElementById("googleSignInBtn").addEventListener("click", async () => {
       if (!auth || !googleProvider) return;
@@ -1601,7 +1684,11 @@
         adminDashboardStatus.textContent = `Database refreshed · ${new Date().toLocaleTimeString()}`;
       } catch (err) {
         console.error("Admin dashboard load failed:", err);
-        adminDashboardStatus.textContent = "Could not load dashboard records. Check Firestore rules and connection.";
+        adminDashboardStatus.textContent = isOfflineError(err)
+          ? "Could not reach Firestore (offline or blocked by a VPN, firewall, or ad blocker). Allow firestore.googleapis.com and click Refresh."
+          : err?.code === "permission-denied"
+            ? "Firestore denied dashboard access. Verify firestore.rules are published and admins/{uid}.enabled is boolean true."
+            : "Could not load dashboard records. Check Firestore rules and connection.";
       } finally {
         refreshButton.disabled = false;
       }
