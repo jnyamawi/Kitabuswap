@@ -282,6 +282,14 @@
             Admin<span class="hidden sm:inline"> Dashboard</span>
           </button>
           <button
+            id="headerProposalsBtn"
+            type="button"
+            class="btn-ghost mono text-[10px] sm:text-[11px] uppercase tracking-[0.12em] px-3 py-1.5 rounded-full inline-flex items-center gap-1.5"
+          >
+            <span>Proposals</span>
+            <span id="headerProposalsBadge" class="hidden px-1.5 py-0.5 rounded-full text-[9px] font-semibold" style="background: var(--clay); color: #ffffff;">0</span>
+          </button>
+          <button
             id="headerListBtn"
             type="button"
             class="btn-primary mono text-[10px] sm:text-[11px] uppercase tracking-[0.12em] px-3 py-1.5 rounded-full hidden sm:inline-flex"
@@ -350,12 +358,16 @@
           <span class="flex items-baseline gap-4"><span class="mono text-xs muted">03</span><span class="text-xl">List Your Books</span></span>
           <span class="mono muted">&rarr;</span>
         </button>
+        <button id="menuProposalsBtn" type="button" class="hidden w-full text-left flex items-center justify-between py-4 hairline-b hover:opacity-70 cursor-pointer">
+          <span class="flex items-baseline gap-4"><span class="mono text-xs muted">04</span><span class="text-xl">My Proposals</span></span>
+          <span class="flex items-center gap-2"><span id="menuProposalsBadge" class="hidden mono text-[10px] px-2 py-0.5 rounded-full font-semibold" style="background: var(--clay); color: #ffffff;">0</span><span class="mono muted">&rarr;</span></span>
+        </button>
         <button id="menuAdminBtn" type="button" class="hidden w-full text-left flex items-center justify-between py-4 hairline-b hover:opacity-70 cursor-pointer">
-          <span class="flex items-baseline gap-4"><span class="mono text-xs muted">04</span><span class="text-xl">Admin Dashboard</span></span>
+          <span class="flex items-baseline gap-4"><span class="mono text-xs muted">05</span><span class="text-xl">Admin Dashboard</span></span>
           <span class="mono muted">&rarr;</span>
         </button>
         <button id="menuAuthBtn" type="button" class="w-full text-left flex items-center justify-between py-4 hairline-b hover:opacity-70 cursor-pointer">
-          <span class="flex items-baseline gap-4"><span class="mono text-xs muted">05</span><span id="menuAuthLabel" class="text-xl">Sign In / Join</span></span>
+          <span class="flex items-baseline gap-4"><span class="mono text-xs muted">06</span><span id="menuAuthLabel" class="text-xl">Sign In / Join</span></span>
           <span class="mono muted">&rarr;</span>
         </button>
       </nav>
@@ -476,11 +488,30 @@
         <div class="lg:col-span-2">
           <select id="gradeFilter" class="field-input mono text-xs">
             <option value="ALL">All Grades</option>
-            <option value="Grade 6">Grade 6</option>
-            <option value="Grade 7">Grade 7</option>
-            <option value="Grade 8">Grade 8</option>
-            <option value="Grade 9">Grade 9</option>
-            <option value="Grade 10">Grade 10</option>
+            <optgroup label="Pre-Primary">
+              <option value="PP1">PP1</option>
+              <option value="PP2">PP2</option>
+            </optgroup>
+            <optgroup label="Lower Primary">
+              <option value="Grade 1">Grade 1</option>
+              <option value="Grade 2">Grade 2</option>
+              <option value="Grade 3">Grade 3</option>
+            </optgroup>
+            <optgroup label="Upper Primary">
+              <option value="Grade 4">Grade 4</option>
+              <option value="Grade 5">Grade 5</option>
+              <option value="Grade 6">Grade 6</option>
+            </optgroup>
+            <optgroup label="Junior School">
+              <option value="Grade 7">Grade 7</option>
+              <option value="Grade 8">Grade 8</option>
+              <option value="Grade 9">Grade 9</option>
+            </optgroup>
+            <optgroup label="Senior School">
+              <option value="Grade 10">Grade 10</option>
+              <option value="Grade 11">Grade 11</option>
+              <option value="Grade 12">Grade 12</option>
+            </optgroup>
           </select>
         </div>
         <div class="lg:col-span-4">
@@ -672,16 +703,35 @@
         <div>
           <label class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">Have Grade</label>
           <select id="lbHaveGrade" class="field-input">
-            <option value="Grade 6">Grade 6</option>
-            <option value="Grade 7" selected>Grade 7</option>
-            <option value="Grade 8">Grade 8</option>
-            <option value="Grade 9">Grade 9</option>
-            <option value="Grade 10">Grade 10</option>
+            <optgroup label="Pre-Primary">
+              <option value="PP1">PP1</option>
+              <option value="PP2">PP2</option>
+            </optgroup>
+            <optgroup label="Lower Primary">
+              <option value="Grade 1">Grade 1</option>
+              <option value="Grade 2">Grade 2</option>
+              <option value="Grade 3">Grade 3</option>
+            </optgroup>
+            <optgroup label="Upper Primary">
+              <option value="Grade 4">Grade 4</option>
+              <option value="Grade 5">Grade 5</option>
+              <option value="Grade 6">Grade 6</option>
+            </optgroup>
+            <optgroup label="Junior School">
+              <option value="Grade 7" selected>Grade 7</option>
+              <option value="Grade 8">Grade 8</option>
+              <option value="Grade 9">Grade 9</option>
+            </optgroup>
+            <optgroup label="Senior School">
+              <option value="Grade 10">Grade 10</option>
+              <option value="Grade 11">Grade 11</option>
+              <option value="Grade 12">Grade 12</option>
+            </optgroup>
           </select>
         </div>
         <div>
           <label class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">Have Subject</label>
-          <input id="lbHaveSubject" type="text" required placeholder="e.g. Mathematics" class="field-input" />
+          <select id="lbHaveSubject" required class="field-input"></select>
         </div>
       </div>
       <div class="grid grid-cols-2 gap-3">
@@ -704,17 +754,36 @@
         <div>
           <label class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">Want Grade</label>
           <select id="lbWantGrade" class="field-input">
-            <option value="Grade 6">Grade 6</option>
-            <option value="Grade 7">Grade 7</option>
-            <option value="Grade 8" selected>Grade 8</option>
-            <option value="Grade 9">Grade 9</option>
-            <option value="Grade 10">Grade 10</option>
+            <optgroup label="Pre-Primary">
+              <option value="PP1">PP1</option>
+              <option value="PP2">PP2</option>
+            </optgroup>
+            <optgroup label="Lower Primary">
+              <option value="Grade 1">Grade 1</option>
+              <option value="Grade 2">Grade 2</option>
+              <option value="Grade 3">Grade 3</option>
+            </optgroup>
+            <optgroup label="Upper Primary">
+              <option value="Grade 4">Grade 4</option>
+              <option value="Grade 5">Grade 5</option>
+              <option value="Grade 6">Grade 6</option>
+            </optgroup>
+            <optgroup label="Junior School">
+              <option value="Grade 7">Grade 7</option>
+              <option value="Grade 8" selected>Grade 8</option>
+              <option value="Grade 9">Grade 9</option>
+            </optgroup>
+            <optgroup label="Senior School">
+              <option value="Grade 10">Grade 10</option>
+              <option value="Grade 11">Grade 11</option>
+              <option value="Grade 12">Grade 12</option>
+            </optgroup>
             <option value="Any / Cash Only">Cash Only</option>
           </select>
         </div>
         <div>
           <label class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">Want Subject</label>
-          <input id="lbWantSubject" type="text" placeholder="e.g. Integrated Science" class="field-input" />
+          <select id="lbWantSubject" class="field-input"></select>
         </div>
       </div>
 
@@ -743,6 +812,32 @@
         Publish Listing &rarr;
       </button>
     </form>
+  </aside>
+
+  <!-- ==================== MY PROPOSALS INBOX DRAWER ==================== -->
+  <div id="proposalsBackdrop" class="backdrop"></div>
+  <aside id="proposalsDrawer" class="drawer p-6 sm:p-7" aria-label="My swap proposals" aria-hidden="true">
+    <div class="flex items-center justify-between pb-4 hairline-b">
+      <div>
+        <span class="mono text-[10px] uppercase tracking-[0.14em] muted block">Swap Inbox</span>
+        <h3 class="serif text-2xl">My Proposals</h3>
+      </div>
+      <button id="closeProposalsDrawer" type="button" class="btn-ghost mono text-[10px] uppercase tracking-[0.12em] px-2.5 py-1 rounded-full">
+        Close &times;
+      </button>
+    </div>
+
+    <div class="grid grid-cols-2 hairline mt-5 mb-4">
+      <button id="tabProposalsReceived" type="button" class="py-2 mono text-[10px] uppercase tracking-[0.12em] cursor-pointer" style="background: var(--forest); color: var(--forest-ink);">
+        Received (<span id="receivedCount">0</span>)
+      </button>
+      <button id="tabProposalsSent" type="button" class="py-2 mono text-[10px] uppercase tracking-[0.12em] muted cursor-pointer">
+        Sent (<span id="sentCount">0</span>)
+      </button>
+    </div>
+
+    <p id="proposalsStatus" class="mono text-[10px] uppercase tracking-[0.1em] muted mb-3"></p>
+    <div id="proposalsList" class="space-y-3 pb-6"></div>
   </aside>
 
   <!-- ==================== DETAIL & PROPOSAL MODAL ==================== -->
@@ -820,7 +915,7 @@
       </section>
       <section class="mb-10">
         <div class="flex items-end justify-between gap-3 mb-3"><h2 class="serif text-3xl">Swap proposals</h2><span class="mono text-[10px] uppercase muted">Firestore · proposals</span></div>
-        <div class="surface hairline overflow-x-auto"><table class="w-full text-left text-sm"><thead class="mono text-[10px] uppercase tracking-[0.1em] muted hairline-b"><tr><th class="p-3">Listing</th><th class="p-3">From</th><th class="p-3">Message</th><th class="p-3">Cash top-up</th></tr></thead><tbody id="adminProposalsRows"></tbody></table></div>
+        <div class="surface hairline overflow-x-auto"><table class="w-full text-left text-sm"><thead class="mono text-[10px] uppercase tracking-[0.1em] muted hairline-b"><tr><th class="p-3">Listing</th><th class="p-3">From</th><th class="p-3">Message</th><th class="p-3">Cash top-up</th><th class="p-3">Status</th></tr></thead><tbody id="adminProposalsRows"></tbody></table></div>
       </section>
       <section class="mb-10">
         <div class="flex items-end justify-between gap-3 mb-3"><h2 class="serif text-3xl">Parent accounts</h2><span class="mono text-[10px] uppercase muted">Firestore · users</span></div>
@@ -857,9 +952,11 @@
       getDocs,
       setDoc,
       addDoc,
+      updateDoc,
       deleteDoc,
       onSnapshot,
       query,
+      where,
       orderBy,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
@@ -898,6 +995,12 @@
     let guides = [];
     let guidesLoadError = false;
     let activeListing = null;
+    let receivedProposals = [];
+    let sentProposals = [];
+    let proposalsTab = "received";
+    let unsubReceivedProposals = null;
+    let unsubSentProposals = null;
+    let proposalsLoadError = false;
 
     // Elements
     const toastEl = document.getElementById("toast");
@@ -1097,11 +1200,13 @@
       const guestEl = document.getElementById("headerGuestControls");
       const userEl = document.getElementById("headerUserControls");
       const menuAuthLabel = document.getElementById("menuAuthLabel");
+      const menuProposalsBtn = document.getElementById("menuProposalsBtn");
 
       if (user) {
         guestEl.classList.add("hidden");
         userEl.classList.remove("hidden");
         userEl.classList.add("flex");
+        menuProposalsBtn.classList.remove("hidden");
         const name = user.displayName || user.email?.split("@")[0] || "Parent";
         document.getElementById("headerUserName").textContent = name.split(" ")[0];
         document.getElementById("headerAvatar").textContent = name.charAt(0).toUpperCase();
@@ -1110,6 +1215,7 @@
         guestEl.classList.remove("hidden");
         userEl.classList.add("hidden");
         userEl.classList.remove("flex");
+        menuProposalsBtn.classList.add("hidden");
         menuAuthLabel.textContent = "Sign In / Join";
       }
       renderListings();
@@ -1204,6 +1310,10 @@
         if (!user) {
           autoOpenedAdminForUid = null;
           closeAdminDashboard();
+          stopProposalsListeners();
+          closeProposalsDrawer();
+        } else {
+          startProposalsListeners(user);
         }
         updateHeaderAuth(user);
         updateAdminControls();
@@ -1334,6 +1444,211 @@
       renderListings();
     }
 
+    // Kenya CBE (KICD) Learning Areas & Subjects by Level (PP1 – Grade 12)
+    const CBE_SUBJECT_GROUPS = {
+      prePrimary: [
+        {
+          label: "Pre-Primary Learning Areas",
+          subjects: [
+            "Language Activities",
+            "Mathematical Activities",
+            "Environmental Activities",
+            "Psychomotor and Creative Activities",
+            "Christian Religious Education (CRE)",
+            "Islamic Religious Education (IRE)",
+            "Hindu Religious Education (HRE)",
+            "Setbook / Reader",
+            "Revision / Workbook"
+          ]
+        }
+      ],
+      lowerPrimary: [
+        {
+          label: "Lower Primary Learning Areas",
+          subjects: [
+            "English Language",
+            "Kiswahili Language",
+            "Kenya Sign Language (KSL)",
+            "Indigenous Languages",
+            "Mathematics",
+            "Environmental Activities",
+            "Creative Activities",
+            "Christian Religious Education (CRE)",
+            "Islamic Religious Education (IRE)",
+            "Hindu Religious Education (HRE)",
+            "Setbook / Reader",
+            "Revision / Workbook"
+          ]
+        }
+      ],
+      upperPrimary: [
+        {
+          label: "Upper Primary Learning Areas",
+          subjects: [
+            "English",
+            "Kiswahili",
+            "Kenya Sign Language (KSL)",
+            "Mathematics",
+            "Science and Technology",
+            "Agriculture and Nutrition",
+            "Social Studies",
+            "Creative Arts",
+            "Christian Religious Education (CRE)",
+            "Islamic Religious Education (IRE)",
+            "Hindu Religious Education (HRE)",
+            "Foreign Languages (Optional)",
+            "Indigenous Languages (Optional)",
+            "Setbook / Reader",
+            "Revision / Workbook"
+          ]
+        }
+      ],
+      juniorSchool: [
+        {
+          label: "Junior School Learning Areas",
+          subjects: [
+            "English",
+            "Kiswahili",
+            "Kenya Sign Language (KSL)",
+            "Mathematics",
+            "Integrated Science",
+            "Pre-Technical Studies",
+            "Social Studies",
+            "Agriculture and Nutrition",
+            "Creative Arts and Sports",
+            "Christian Religious Education (CRE)",
+            "Islamic Religious Education (IRE)",
+            "Hindu Religious Education (HRE)",
+            "French",
+            "German",
+            "Arabic",
+            "Mandarin",
+            "Indigenous Languages",
+            "Setbook / Reader",
+            "Revision / Workbook"
+          ]
+        }
+      ],
+      seniorSchool: [
+        {
+          label: "Core (Mandatory)",
+          subjects: [
+            "English",
+            "Kiswahili",
+            "Kenya Sign Language (KSL)",
+            "Core Mathematics",
+            "Essential Mathematics",
+            "Community Service Learning (CSL)",
+            "Physical Education (PE)"
+          ]
+        },
+        {
+          label: "STEM — Pure & Applied Sciences",
+          subjects: [
+            "Mathematics (Advanced)",
+            "Physics",
+            "Chemistry",
+            "Biology",
+            "General Science",
+            "Agriculture",
+            "Computer Studies",
+            "Home Science"
+          ]
+        },
+        {
+          label: "STEM — Technical & Engineering (CTS)",
+          subjects: [
+            "Aviation Technology",
+            "Building and Construction",
+            "Electricity",
+            "Electronics",
+            "Metalwork",
+            "Power Mechanics",
+            "Woodwork",
+            "Marine and Fisheries Technology",
+            "Media Technology",
+            "Technical Drawing"
+          ]
+        },
+        {
+          label: "Social Sciences",
+          subjects: [
+            "Literature in English",
+            "Fasihi ya Kiswahili",
+            "History and Citizenship",
+            "Geography",
+            "Business Studies",
+            "Economics",
+            "Christian Religious Education (CRE)",
+            "Islamic Religious Education (IRE)",
+            "Hindu Religious Education (HRE)",
+            "Indigenous Languages",
+            "French",
+            "German",
+            "Arabic",
+            "Mandarin"
+          ]
+        },
+        {
+          label: "Arts & Sports Science",
+          subjects: [
+            "Fine Arts",
+            "Music and Dance",
+            "Theatre and Film",
+            "Sports and Recreation"
+          ]
+        },
+        {
+          label: "General / Other",
+          subjects: [
+            "Setbook / Reader",
+            "Revision / Workbook"
+          ]
+        }
+      ]
+    };
+
+    function getCbeGroupsForGrade(grade) {
+      if (grade === "PP1" || grade === "PP2") return CBE_SUBJECT_GROUPS.prePrimary;
+      if (grade === "Grade 1" || grade === "Grade 2" || grade === "Grade 3") return CBE_SUBJECT_GROUPS.lowerPrimary;
+      if (grade === "Grade 4" || grade === "Grade 5" || grade === "Grade 6") return CBE_SUBJECT_GROUPS.upperPrimary;
+      if (grade === "Grade 7" || grade === "Grade 8" || grade === "Grade 9") return CBE_SUBJECT_GROUPS.juniorSchool;
+      return CBE_SUBJECT_GROUPS.seniorSchool;
+    }
+
+    const lbHaveGradeEl = document.getElementById("lbHaveGrade");
+    const lbHaveSubjectEl = document.getElementById("lbHaveSubject");
+    const lbWantGradeEl = document.getElementById("lbWantGrade");
+    const lbWantSubjectEl = document.getElementById("lbWantSubject");
+
+    function populateSubjectSelect(selectEl, grade, isOptional = false) {
+      if (isOptional && grade === "Any / Cash Only") {
+        selectEl.innerHTML = `<option value="">Cash Only (No Book Needed)</option>`;
+        selectEl.disabled = true;
+        return;
+      }
+      selectEl.disabled = false;
+      const previous = selectEl.value;
+      const groups = getCbeGroupsForGrade(grade);
+      const placeholder = isOptional
+        ? `<option value="">Any Subject</option>`
+        : `<option value="">Select subject...</option>`;
+      selectEl.innerHTML = placeholder + groups.map(group =>
+        `<optgroup label="${escapeHtml(group.label)}">${group.subjects.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("")}</optgroup>`
+      ).join("");
+      const exists = Array.from(selectEl.options).some(opt => opt.value === previous);
+      selectEl.value = exists ? previous : "";
+    }
+
+    function syncListingSubjectSelects() {
+      populateSubjectSelect(lbHaveSubjectEl, lbHaveGradeEl.value, false);
+      populateSubjectSelect(lbWantSubjectEl, lbWantGradeEl.value, true);
+    }
+
+    lbHaveGradeEl.addEventListener("change", () => populateSubjectSelect(lbHaveSubjectEl, lbHaveGradeEl.value, false));
+    lbWantGradeEl.addEventListener("change", () => populateSubjectSelect(lbWantSubjectEl, lbWantGradeEl.value, true));
+    syncListingSubjectSelects();
+
     // Create Listing -> Firestore `listings`
     document.getElementById("listBookForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -1374,6 +1689,7 @@
           createdAt: serverTimestamp()
         });
         e.target.reset();
+        syncListingSubjectSelects();
         closeListDrawer();
         showToast("Listing published to Firestore!");
         document.getElementById("listings").scrollIntoView({ behavior: "smooth" });
@@ -1445,12 +1761,21 @@
 
       listingsGrid.innerHTML = filtered.map(item => {
         const isOwner = currentUser && item.ownerId === currentUser.uid;
+        const isSwapped = item.status === "swapped";
+        const actionBtn = isSwapped
+          ? `<button type="button" disabled class="mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5 hairline muted opacity-60 shrink-0">Swapped</button>`
+          : isOwner
+            ? `<button type="button" data-listing-action="proposals" data-listing-id="${escapeHtml(item.id)}" class="btn-ghost mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5 shrink-0">Proposals &rarr;</button>`
+            : `<button type="button" data-listing-action="detail" data-listing-id="${escapeHtml(item.id)}" class="btn-ghost mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5 shrink-0">Propose Swap &rarr;</button>`;
         return `
-          <article class="listing-card p-5 flex flex-col justify-between gap-4">
+          <article class="listing-card p-5 flex flex-col justify-between gap-4${isSwapped ? " opacity-75" : ""}">
             <div>
               <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <span class="mono text-[10px] uppercase tracking-[0.12em] muted">${escapeHtml(item.town)}, ${escapeHtml(item.county)}</span>
-                ${modeBadge(item.tradeMode, item.price)}
+                <div class="flex flex-wrap items-center gap-1.5">
+                  ${isSwapped ? `<span class="badge-neutral mono text-[10px] uppercase tracking-[0.08em] px-2.5 py-0.5 rounded-full">Swapped</span>` : ""}
+                  ${modeBadge(item.tradeMode, item.price)}
+                </div>
               </div>
 
               <div class="space-y-2.5 my-2">
@@ -1471,9 +1796,7 @@
                 ? `<button type="button" data-listing-action="delete" data-listing-id="${escapeHtml(item.id)}" class="mono text-[10px] uppercase tracking-[0.1em] px-2.5 py-1 hairline cursor-pointer" style="color: var(--danger);">Delete</button>`
                 : `<span class="mono text-[10px] uppercase muted truncate">${escapeHtml(item.ownerName || "Parent")}</span>`
               }
-              <button type="button" data-listing-action="detail" data-listing-id="${escapeHtml(item.id)}" class="btn-ghost mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5 shrink-0">
-                Propose Swap &rarr;
-              </button>
+              ${actionBtn}
             </div>
           </article>
         `;
@@ -1487,6 +1810,8 @@
         window.deleteListing(event, button.dataset.listingId);
       } else if (button.dataset.listingAction === "detail") {
         window.openDetail(button.dataset.listingId);
+      } else if (button.dataset.listingAction === "proposals") {
+        window.openProposalsDrawer("received");
       }
     });
 
@@ -1532,6 +1857,15 @@
         return;
       }
       if (!activeListing || !db) return;
+      if (activeListing.status === "swapped") {
+        showToast("This listing has already been marked swapped", true);
+        closeDetail();
+        return;
+      }
+      if (activeListing.ownerId === currentUser.uid) {
+        showToast("You cannot send a proposal to your own listing", true);
+        return;
+      }
       const btn = document.getElementById("propSubmitBtn");
       btn.disabled = true;
       btn.textContent = "Sending...";
@@ -1546,11 +1880,12 @@
           offeredBook: document.getElementById("propOfferedBook").value.trim(),
           cashTopUp: Number(document.getElementById("propCash").value) || 0,
           message: document.getElementById("propMessage").value.trim(),
+          status: "pending",
           createdAt: serverTimestamp()
         });
         e.target.reset();
         closeDetail();
-        showToast("Swap proposal sent!");
+        showToast("Proposal sent! Track replies in Proposals.");
       } catch (err) {
         showToast(err.message || "Could not send proposal", true);
       } finally {
@@ -1558,6 +1893,272 @@
         btn.textContent = "Send Proposal →";
       }
     });
+
+    // ==================== MY PROPOSALS INBOX ====================
+    const proposalsBackdrop = document.getElementById("proposalsBackdrop");
+    const proposalsDrawer = document.getElementById("proposalsDrawer");
+    const proposalsList = document.getElementById("proposalsList");
+    const proposalsStatus = document.getElementById("proposalsStatus");
+    const tabProposalsReceived = document.getElementById("tabProposalsReceived");
+    const tabProposalsSent = document.getElementById("tabProposalsSent");
+    const headerProposalsBadge = document.getElementById("headerProposalsBadge");
+    const menuProposalsBadge = document.getElementById("menuProposalsBadge");
+
+    function proposalTimestampMs(item) {
+      if (item.createdAt?.toMillis) return item.createdAt.toMillis();
+      if (item.createdAt?.seconds) return item.createdAt.seconds * 1000;
+      return 0;
+    }
+
+    function formatProposalDate(item) {
+      if (item.createdAt?.toDate) return item.createdAt.toDate().toLocaleDateString();
+      return "Just now";
+    }
+
+    function normalizeProposalStatus(status) {
+      if (status === "accepted" || status === "declined" || status === "swapped") return status;
+      return "pending";
+    }
+
+    function proposalStatusBadge(status) {
+      const s = normalizeProposalStatus(status);
+      if (s === "accepted") return `<span class="badge-forest mono text-[9px] uppercase tracking-[0.1em] px-2 py-0.5 rounded-full">Accepted</span>`;
+      if (s === "swapped") return `<span class="badge-forest mono text-[9px] uppercase tracking-[0.1em] px-2 py-0.5 rounded-full">Swapped</span>`;
+      if (s === "declined") return `<span class="mono text-[9px] uppercase tracking-[0.1em] px-2 py-0.5 rounded-full hairline" style="color: var(--danger);">Declined</span>`;
+      return `<span class="badge-clay mono text-[9px] uppercase tracking-[0.1em] px-2 py-0.5 rounded-full">Pending</span>`;
+    }
+
+    function toWhatsAppUrl(rawPhone, message) {
+      const digits = String(rawPhone || "").replace(/\D/g, "");
+      let intl = "";
+      if (digits.length === 10 && digits.startsWith("0")) {
+        intl = `254${digits.slice(1)}`;
+      } else if (digits.length === 9 && (digits.startsWith("7") || digits.startsWith("1"))) {
+        intl = `254${digits}`;
+      } else if (digits.length >= 10 && digits.length <= 15) {
+        intl = digits;
+      }
+      if (!intl) return "";
+      return `https://wa.me/${intl}?text=${encodeURIComponent(message)}`;
+    }
+
+    function updateProposalBadges() {
+      const pendingCount = receivedProposals.filter(p => normalizeProposalStatus(p.status) === "pending").length;
+      document.getElementById("receivedCount").textContent = receivedProposals.length;
+      document.getElementById("sentCount").textContent = sentProposals.length;
+      [headerProposalsBadge, menuProposalsBadge].forEach(el => {
+        if (!el) return;
+        el.textContent = pendingCount;
+        el.classList.toggle("hidden", pendingCount === 0);
+      });
+    }
+
+    function switchProposalsTab(tab) {
+      proposalsTab = tab;
+      const isReceived = tab === "received";
+      tabProposalsReceived.style.background = isReceived ? "var(--forest)" : "transparent";
+      tabProposalsReceived.style.color = isReceived ? "var(--forest-ink)" : "var(--muted)";
+      tabProposalsSent.style.background = !isReceived ? "var(--forest)" : "transparent";
+      tabProposalsSent.style.color = !isReceived ? "var(--forest-ink)" : "var(--muted)";
+      renderProposals();
+    }
+
+    function renderProposals() {
+      updateProposalBadges();
+      if (!currentUser) {
+        proposalsStatus.textContent = "";
+        proposalsList.innerHTML = `<div class="p-6 hairline text-center mono text-xs uppercase muted">Sign in to view your proposals.</div>`;
+        return;
+      }
+      if (proposalsLoadError) {
+        proposalsStatus.textContent = "Could not load proposals. Ensure firestore.rules are published.";
+      } else {
+        proposalsStatus.textContent = proposalsTab === "received"
+          ? "Offers parents sent on your textbook listings"
+          : "Swap offers you have sent to other parents";
+      }
+
+      const items = proposalsTab === "received" ? receivedProposals : sentProposals;
+      if (!items.length) {
+        const msg = proposalsTab === "received"
+          ? "No swap proposals received yet."
+          : "You haven't sent any swap proposals yet.";
+        proposalsList.innerHTML = `<div class="p-6 hairline text-center mono text-[11px] uppercase tracking-[0.1em] muted">${msg}</div>`;
+        return;
+      }
+
+      proposalsList.innerHTML = items.map(item => {
+        const status = normalizeProposalStatus(item.status);
+        const topUp = Number(item.cashTopUp || 0);
+        const waText = `Hi ${item.senderName || "there"}, regarding your KitabuSwap proposal for "${item.listingTitle || "my book"}"${item.offeredBook ? ` (offering ${item.offeredBook})` : ""}.`;
+        const waUrl = proposalsTab === "received" ? toWhatsAppUrl(item.senderPhone, waText) : "";
+
+        const actionButtons = proposalsTab === "received"
+          ? `
+            <div class="flex flex-wrap gap-2 pt-3 hairline-t">
+              ${waUrl ? `<a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" class="btn-primary mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5 inline-flex items-center">WhatsApp Reply &rarr;</a>` : ""}
+              ${status === "pending" ? `
+                <button type="button" data-proposal-action="accepted" data-proposal-id="${escapeHtml(item.id)}" class="btn-ghost mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5">Accept</button>
+                <button type="button" data-proposal-action="declined" data-proposal-id="${escapeHtml(item.id)}" class="mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5 hairline cursor-pointer" style="color: var(--danger);">Decline</button>
+                <button type="button" data-proposal-action="swapped" data-proposal-id="${escapeHtml(item.id)}" data-listing-id="${escapeHtml(item.listingId || "")}" class="btn-admin mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5">Mark Swapped</button>
+              ` : status === "accepted" ? `
+                <button type="button" data-proposal-action="swapped" data-proposal-id="${escapeHtml(item.id)}" data-listing-id="${escapeHtml(item.listingId || "")}" class="btn-admin mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5">Mark Swapped</button>
+                <button type="button" data-proposal-action="declined" data-proposal-id="${escapeHtml(item.id)}" class="mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5 hairline cursor-pointer" style="color: var(--danger);">Decline</button>
+              ` : status === "declined" ? `
+                <button type="button" data-proposal-action="accepted" data-proposal-id="${escapeHtml(item.id)}" class="btn-ghost mono text-[10px] uppercase tracking-[0.1em] px-3 py-1.5">Accept</button>
+              ` : `<span class="mono text-[10px] uppercase tracking-[0.1em] muted py-1.5">Completed · Listing marked Swapped</span>`}
+            </div>
+          `
+          : `
+            <div class="pt-3 hairline-t mono text-[10px] uppercase tracking-[0.08em] muted">
+              ${status === "accepted"
+                ? "Accepted! Expect a WhatsApp reply from the owner."
+                : status === "swapped"
+                  ? "Swap completed."
+                  : status === "declined"
+                    ? "Declined by owner."
+                    : "Waiting for the owner to respond."}
+            </div>
+          `;
+
+        return `
+          <article class="p-4 subtle hairline space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="mono text-[9px] uppercase tracking-[0.12em] muted">${escapeHtml(formatProposalDate(item))}</div>
+                <h4 class="serif text-lg leading-snug">${escapeHtml(item.listingTitle || "Textbook listing")}</h4>
+              </div>
+              ${proposalStatusBadge(status)}
+            </div>
+            <div class="text-xs space-y-1">
+              ${proposalsTab === "received"
+                ? `<div><span class="mono text-[10px] uppercase muted">From:</span> ${escapeHtml(item.senderName || "Parent")}${item.senderPhone ? ` · <span class="mono">${escapeHtml(item.senderPhone)}</span>` : ""}</div>`
+                : `<div><span class="mono text-[10px] uppercase muted">Your phone:</span> <span class="mono">${escapeHtml(item.senderPhone || "—")}</span></div>`
+              }
+              ${item.offeredBook ? `<div><span class="mono text-[10px] uppercase muted">Offered:</span> ${escapeHtml(item.offeredBook)}</div>` : ""}
+              ${topUp > 0 ? `<div><span class="mono text-[10px] uppercase muted">Cash top-up:</span> KES ${topUp.toLocaleString()}</div>` : ""}
+              <p class="muted leading-relaxed pt-1">${escapeHtml(item.message || "")}</p>
+            </div>
+            ${actionButtons}
+          </article>
+        `;
+      }).join("");
+    }
+
+    function stopProposalsListeners() {
+      if (unsubReceivedProposals) { unsubReceivedProposals(); unsubReceivedProposals = null; }
+      if (unsubSentProposals) { unsubSentProposals(); unsubSentProposals = null; }
+      receivedProposals = [];
+      sentProposals = [];
+      proposalsLoadError = false;
+      updateProposalBadges();
+      renderProposals();
+    }
+
+    function startProposalsListeners(user) {
+      stopProposalsListeners();
+      if (!db || !user) return;
+      const uid = user.uid;
+
+      const receivedQuery = query(collection(db, "proposals"), where("receiverId", "==", uid));
+      unsubReceivedProposals = onSnapshot(receivedQuery, snapshot => {
+        receivedProposals = snapshot.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => proposalTimestampMs(b) - proposalTimestampMs(a));
+        proposalsLoadError = false;
+        renderProposals();
+      }, err => {
+        console.warn("Received proposals listener error:", err.code || err.message);
+        proposalsLoadError = true;
+        renderProposals();
+      });
+
+      const sentQuery = query(collection(db, "proposals"), where("senderId", "==", uid));
+      unsubSentProposals = onSnapshot(sentQuery, snapshot => {
+        sentProposals = snapshot.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => proposalTimestampMs(b) - proposalTimestampMs(a));
+        proposalsLoadError = false;
+        renderProposals();
+      }, err => {
+        console.warn("Sent proposals listener error:", err.code || err.message);
+        proposalsLoadError = true;
+        renderProposals();
+      });
+    }
+
+    async function updateProposalStatus(proposalId, newStatus, listingId = "") {
+      if (!db || !currentUser) return;
+      try {
+        await updateDoc(doc(db, "proposals", proposalId), {
+          status: newStatus,
+          updatedAt: serverTimestamp()
+        });
+        if (newStatus === "swapped" && listingId) {
+          try {
+            await updateDoc(doc(db, "listings", listingId), {
+              status: "swapped",
+              updatedAt: serverTimestamp()
+            });
+          } catch (listingErr) {
+            console.warn("Could not mark listing swapped:", listingErr.code || listingErr.message);
+          }
+        }
+        const label = newStatus === "swapped"
+          ? "Marked as Swapped!"
+          : newStatus === "accepted"
+            ? "Proposal accepted"
+            : "Proposal declined";
+        showToast(label);
+      } catch (err) {
+        console.error("Proposal status update failed:", err);
+        showToast(firestoreWriteError(err), true);
+      }
+    }
+
+    proposalsList.addEventListener("click", async event => {
+      const button = event.target.closest("[data-proposal-action]");
+      if (!button) return;
+      const action = button.dataset.proposalAction;
+      const proposalId = button.dataset.proposalId;
+      const listingId = button.dataset.listingId || "";
+      if (action === "swapped" && !window.confirm("Mark this swap as completed? The listing will be marked as Swapped.")) {
+        return;
+      }
+      button.disabled = true;
+      await updateProposalStatus(proposalId, action, listingId);
+      button.disabled = false;
+    });
+
+    window.openProposalsDrawer = function (tab = "received") {
+      closeMenu();
+      if (!currentUser) {
+        showToast("Please sign in to view your proposals");
+        openAuthModal("login");
+        return;
+      }
+      switchProposalsTab(tab);
+      proposalsBackdrop.classList.add("open");
+      proposalsDrawer.classList.add("open");
+      proposalsDrawer.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    };
+
+    function closeProposalsDrawer() {
+      proposalsBackdrop.classList.remove("open");
+      proposalsDrawer.classList.remove("open");
+      proposalsDrawer.setAttribute("aria-hidden", "true");
+      if (!adminDashboard.classList.contains("open")) {
+        document.body.style.overflow = "";
+      }
+    }
+
+    document.getElementById("headerProposalsBtn").addEventListener("click", () => window.openProposalsDrawer("received"));
+    document.getElementById("menuProposalsBtn").addEventListener("click", () => window.openProposalsDrawer("received"));
+    document.getElementById("closeProposalsDrawer").addEventListener("click", closeProposalsDrawer);
+    proposalsBackdrop.addEventListener("click", closeProposalsDrawer);
+    tabProposalsReceived.addEventListener("click", () => switchProposalsTab("received"));
+    tabProposalsSent.addEventListener("click", () => switchProposalsTab("sent"));
 
     // Editorial Guides & Full-Screen Reader (#noteReader)
     const guidesList = document.getElementById("guidesList");
@@ -1674,7 +2275,7 @@
         document.getElementById("adminUserCount").textContent = userRecords.length;
         adminListingsRows.innerHTML = listingRecords.length ? listingRecords.map(item => `
           <tr class="hairline-b">
-            <td class="p-3">${escapeHtml(item.haveGrade)} ${escapeHtml(item.haveSubject)}<div class="mono text-[10px] uppercase muted">${escapeHtml(item.tradeMode || "")}</div></td>
+            <td class="p-3">${escapeHtml(item.haveGrade)} ${escapeHtml(item.haveSubject)}<div class="mono text-[10px] uppercase muted">${escapeHtml(item.tradeMode || "")}${item.status === "swapped" ? " · SWAPPED" : ""}</div></td>
             <td class="p-3">${escapeHtml(item.town)}, ${escapeHtml(item.county)}</td>
             <td class="p-3">${escapeHtml(item.ownerName || "Parent")}</td>
             <td class="p-3"><button type="button" data-admin-delete-listing="${escapeHtml(item.id)}" class="mono text-[10px] uppercase cursor-pointer" style="color:var(--danger)">Remove</button></td>
@@ -1686,8 +2287,9 @@
             <td class="p-3">${escapeHtml(item.senderName || "Parent")}<div class="mono text-[10px] muted">${escapeHtml(item.senderPhone || "")}</div></td>
             <td class="p-3">${escapeHtml(item.message || "")}</td>
             <td class="p-3">KES ${Number(item.cashTopUp || 0).toLocaleString()}</td>
+            <td class="p-3">${proposalStatusBadge(item.status)}</td>
           </tr>
-        `).join("") : emptyAdminRow(4, "No proposals in Firestore.");
+        `).join("") : emptyAdminRow(5, "No proposals in Firestore.");
         adminUsersRows.innerHTML = userRecords.length ? userRecords.map(item => `
           <tr class="hairline-b">
             <td class="p-3">${escapeHtml(item.displayName || "Parent")}</td>
@@ -1758,6 +2360,7 @@
         if (adminDashboard.classList.contains("open")) closeAdminDashboard();
         else if (noteReader.classList.contains("open")) closeGuide();
         else if (detailModal.classList.contains("open")) closeDetail();
+        else if (proposalsDrawer.classList.contains("open")) closeProposalsDrawer();
         else if (listDrawer.classList.contains("open")) closeListDrawer();
         else if (authModal.classList.contains("open")) closeAuthModal();
         else if (menuDrawer.classList.contains("open")) closeMenu();

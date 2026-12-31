@@ -61,13 +61,18 @@ service cloud.firestore {
           'listingId', 'listingTitle', 'receiverId', 'senderId',
           'senderName', 'senderPhone', 'offeredBook', 'cashTopUp',
           'message', 'createdAt'
-        ]);
+        ])
+        && (!('status' in request.resource.data) || request.resource.data.status == 'pending');
       allow get, list: if isAdmin()
         || (signedIn() && (
           resource.data.senderId == request.auth.uid
           || resource.data.receiverId == request.auth.uid
         ));
-      allow update: if isAdmin();
+      allow update: if isAdmin()
+        || (signedIn()
+          && resource.data.receiverId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+          && request.resource.data.status in ['pending', 'accepted', 'declined', 'swapped']);
       allow delete: if isAdmin();
     }
 
