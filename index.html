@@ -689,7 +689,7 @@
         </div>
       </div>
 
-      <div class="pt-2 hairline-t mono text-[10px] uppercase tracking-[0.14em]" style="color: var(--forest);">HAVE &mdash; Outgrown Textbook</div>
+      <div class="pt-2 hairline-t mono text-[10px] uppercase tracking-[0.14em]" style="color: var(--forest);">Shared Details &mdash; Applied to All Books</div>
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">Have Grade</label>
@@ -721,16 +721,6 @@
           </select>
         </div>
         <div>
-          <label class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">Have Subject</label>
-          <select id="lbHaveSubject" required class="field-input"></select>
-        </div>
-      </div>
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">Publisher (KICD)</label>
-          <input id="lbHavePublisher" type="text" required placeholder="e.g. Mentor" class="field-input" />
-        </div>
-        <div>
           <label class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">Condition</label>
           <select id="lbCondition" class="field-input">
             <option value="Like New">Like New</option>
@@ -740,7 +730,6 @@
         </div>
       </div>
 
-      <div class="pt-2 hairline-t mono text-[10px] uppercase tracking-[0.14em]" style="color: var(--forest);">Trade Mode &amp; Pricing</div>
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">Trade Mode</label>
@@ -750,9 +739,35 @@
             <option value="SELL">Sell Only (Cash)</option>
           </select>
         </div>
-        <div>
-          <label id="lbPriceLabel" class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">Price / Top-Up (KES)</label>
-          <input id="lbPrice" type="number" min="0" step="50" value="0" class="field-input" />
+        <div id="lbWantGradeWrap">
+          <label class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">Want Grade</label>
+          <select id="lbWantGrade" class="field-input">
+            <optgroup label="Pre-Primary">
+              <option value="PP1">PP1</option>
+              <option value="PP2">PP2</option>
+            </optgroup>
+            <optgroup label="Lower Primary">
+              <option value="Grade 1">Grade 1</option>
+              <option value="Grade 2">Grade 2</option>
+              <option value="Grade 3">Grade 3</option>
+            </optgroup>
+            <optgroup label="Upper Primary">
+              <option value="Grade 4">Grade 4</option>
+              <option value="Grade 5">Grade 5</option>
+              <option value="Grade 6">Grade 6</option>
+            </optgroup>
+            <optgroup label="Junior School">
+              <option value="Grade 7">Grade 7</option>
+              <option value="Grade 8" selected>Grade 8</option>
+              <option value="Grade 9">Grade 9</option>
+            </optgroup>
+            <optgroup label="Senior School">
+              <option value="Grade 10">Grade 10</option>
+              <option value="Grade 11">Grade 11</option>
+              <option value="Grade 12">Grade 12</option>
+            </optgroup>
+            <option value="Any / Cash Only">Cash Only (No Book Needed)</option>
+          </select>
         </div>
       </div>
 
@@ -760,48 +775,14 @@
         For sale only &mdash; ideal if your child finished school or doesn&rsquo;t need another book in return. Buyers will send cash offers directly to your Proposals inbox.
       </p>
 
-      <div id="lbWantSection" class="space-y-3">
-        <div class="pt-2 hairline-t mono text-[10px] uppercase tracking-[0.14em]" style="color: var(--clay);">WANT &mdash; Next Grade Need</div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">Want Grade</label>
-            <select id="lbWantGrade" class="field-input">
-              <optgroup label="Pre-Primary">
-                <option value="PP1">PP1</option>
-                <option value="PP2">PP2</option>
-              </optgroup>
-              <optgroup label="Lower Primary">
-                <option value="Grade 1">Grade 1</option>
-                <option value="Grade 2">Grade 2</option>
-                <option value="Grade 3">Grade 3</option>
-              </optgroup>
-              <optgroup label="Upper Primary">
-                <option value="Grade 4">Grade 4</option>
-                <option value="Grade 5">Grade 5</option>
-                <option value="Grade 6">Grade 6</option>
-              </optgroup>
-              <optgroup label="Junior School">
-                <option value="Grade 7">Grade 7</option>
-                <option value="Grade 8" selected>Grade 8</option>
-                <option value="Grade 9">Grade 9</option>
-              </optgroup>
-              <optgroup label="Senior School">
-                <option value="Grade 10">Grade 10</option>
-                <option value="Grade 11">Grade 11</option>
-                <option value="Grade 12">Grade 12</option>
-              </optgroup>
-              <option value="Any / Cash Only">Cash Only (No Book Needed)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">Want Subject</label>
-            <select id="lbWantSubject" class="field-input"></select>
-          </div>
-        </div>
+      <div class="pt-2 hairline-t flex items-center justify-between gap-2">
+        <span class="mono text-[10px] uppercase tracking-[0.14em]" style="color: var(--clay);">Books To List (<span id="lbBookCount">1</span>)</span>
+        <button id="lbAddBookBtn" type="button" class="btn-ghost mono text-[10px] uppercase tracking-[0.1em] px-2.5 py-1 rounded-full">+ Add Another Book</button>
       </div>
+      <div id="lbBookRows" class="space-y-3"></div>
 
       <div>
-        <label class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">Notes (Optional)</label>
+        <label class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">Shared Notes (Optional)</label>
         <textarea id="lbNotes" rows="2" placeholder="Edition details, neatness, or preferred meetup spot" class="field-input"></textarea>
       </div>
 
@@ -1639,23 +1620,22 @@
     }
 
     const lbHaveGradeEl = document.getElementById("lbHaveGrade");
-    const lbHaveSubjectEl = document.getElementById("lbHaveSubject");
     const lbWantGradeEl = document.getElementById("lbWantGrade");
-    const lbWantSubjectEl = document.getElementById("lbWantSubject");
+    const lbWantGradeWrapEl = document.getElementById("lbWantGradeWrap");
     const lbTradeModeEl = document.getElementById("lbTradeMode");
-    const lbPriceEl = document.getElementById("lbPrice");
-    const lbPriceLabelEl = document.getElementById("lbPriceLabel");
-    const lbWantSectionEl = document.getElementById("lbWantSection");
     const lbSellNoteEl = document.getElementById("lbSellNote");
+    const lbBookRowsEl = document.getElementById("lbBookRows");
+    const lbBookCountEl = document.getElementById("lbBookCount");
+    const lbSubmitBtnEl = document.getElementById("lbSubmitBtn");
 
-    function populateSubjectSelect(selectEl, grade, isOptional = false) {
+    function populateSubjectSelect(selectEl, grade, isOptional = false, preserveValue = null) {
       if (isOptional && grade === "Any / Cash Only") {
         selectEl.innerHTML = `<option value="">Cash Only (No Book Needed)</option>`;
         selectEl.disabled = true;
         return;
       }
       selectEl.disabled = false;
-      const previous = selectEl.value;
+      const previous = preserveValue !== null ? preserveValue : selectEl.value;
       const groups = getCbeGroupsForGrade(grade);
       const placeholder = isOptional
         ? `<option value="">Any Subject</option>`
@@ -1667,47 +1647,148 @@
       selectEl.value = exists ? previous : "";
     }
 
-    function syncTradeModeUI() {
+    function updateBookRowsMeta() {
+      const rows = Array.from(lbBookRowsEl.querySelectorAll("[data-book-row]"));
+      const count = rows.length;
+      lbBookCountEl.textContent = count;
+      rows.forEach((row, idx) => {
+        row.querySelector("[data-row-label]").textContent = `Book ${idx + 1}`;
+        const removeBtn = row.querySelector("[data-row-remove]");
+        removeBtn.classList.toggle("hidden", count <= 1);
+      });
+      if (!lbSubmitBtnEl.disabled) {
+        lbSubmitBtnEl.textContent = count > 1
+          ? `Publish All (${count} Books) →`
+          : "Publish Listing →";
+      }
+    }
+
+    function syncBookRowUI(row) {
       const mode = lbTradeModeEl.value;
       const isSell = mode === "SELL";
       const isBarter = mode === "BARTER";
 
-      lbWantSectionEl.classList.toggle("hidden", isSell);
-      lbSellNoteEl.classList.toggle("hidden", !isSell);
+      const haveSubEl = row.querySelector("[data-field='haveSubject']");
+      const wantWrapEl = row.querySelector("[data-wrap='wantSubject']");
+      const wantSubEl = row.querySelector("[data-field='wantSubject']");
+      const priceWrapEl = row.querySelector("[data-wrap='price']");
+      const priceLabelEl = row.querySelector("[data-label='price']");
+      const priceEl = row.querySelector("[data-field='price']");
 
+      populateSubjectSelect(haveSubEl, lbHaveGradeEl.value, false);
+      wantWrapEl.classList.toggle("hidden", isSell);
+      populateSubjectSelect(wantSubEl, isSell ? "Any / Cash Only" : lbWantGradeEl.value, true);
+
+      priceWrapEl.classList.toggle("hidden", isBarter);
+      if (isSell) {
+        priceLabelEl.textContent = "Asking Price (KES)";
+        priceEl.required = true;
+        priceEl.min = "50";
+        if (priceEl.value === "0") priceEl.value = "";
+        priceEl.placeholder = "e.g. 600";
+      } else if (isBarter) {
+        priceEl.required = false;
+        priceEl.value = "0";
+      } else {
+        priceLabelEl.textContent = "Top-Up Amount (KES)";
+        priceEl.required = false;
+        priceEl.min = "0";
+        priceEl.placeholder = "e.g. 200";
+      }
+    }
+
+    function addBookRow(prefill = {}) {
+      const lastRow = lbBookRowsEl.querySelector("[data-book-row]:last-child");
+      const defaultPublisher = prefill.publisher !== undefined
+        ? prefill.publisher
+        : (lastRow ? lastRow.querySelector("[data-field='publisher']").value.trim() : "");
+
+      const row = document.createElement("div");
+      row.setAttribute("data-book-row", "");
+      row.className = "p-3 subtle hairline space-y-2.5";
+      row.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span data-row-label class="mono text-[10px] uppercase tracking-[0.12em] muted">Book</span>
+          <button type="button" data-row-remove class="hidden mono text-[10px] uppercase tracking-[0.1em] cursor-pointer" style="color: var(--danger);">Remove</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block mono text-[9px] uppercase tracking-[0.1em] muted mb-1">Have Subject</label>
+            <select data-field="haveSubject" required class="field-input"></select>
+          </div>
+          <div>
+            <label class="block mono text-[9px] uppercase tracking-[0.1em] muted mb-1">Publisher (KICD)</label>
+            <input data-field="publisher" type="text" required placeholder="e.g. Mentor" value="${escapeHtml(defaultPublisher)}" class="field-input" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div data-wrap="wantSubject">
+            <label class="block mono text-[9px] uppercase tracking-[0.1em] muted mb-1">Want Subject</label>
+            <select data-field="wantSubject" class="field-input"></select>
+          </div>
+          <div data-wrap="price">
+            <label data-label="price" class="block mono text-[9px] uppercase tracking-[0.1em] muted mb-1">Price (KES)</label>
+            <input data-field="price" type="number" min="0" step="50" value="0" class="field-input" />
+          </div>
+        </div>
+      `;
+      lbBookRowsEl.appendChild(row);
+      syncBookRowUI(row);
+      if (prefill.haveSubject) {
+        row.querySelector("[data-field='haveSubject']").value = prefill.haveSubject;
+      }
+      if (prefill.wantSubject) {
+        row.querySelector("[data-field='wantSubject']").value = prefill.wantSubject;
+      }
+      if (prefill.price !== undefined && prefill.price !== null) {
+        row.querySelector("[data-field='price']").value = prefill.price;
+      }
+      updateBookRowsMeta();
+      return row;
+    }
+
+    function resetBookRows(initialRows = [{}]) {
+      lbBookRowsEl.innerHTML = "";
+      initialRows.forEach(item => addBookRow(item));
+      updateBookRowsMeta();
+    }
+
+    function syncTradeModeUI() {
+      const isSell = lbTradeModeEl.value === "SELL";
+      lbWantGradeWrapEl.classList.toggle("hidden", isSell);
+      lbSellNoteEl.classList.toggle("hidden", !isSell);
       if (isSell) {
         lbWantGradeEl.value = "Any / Cash Only";
-        lbPriceLabelEl.textContent = "Asking Price (KES)";
-        lbPriceEl.disabled = false;
-        lbPriceEl.required = true;
-        lbPriceEl.min = "50";
-        if (Number(lbPriceEl.value) === 0) lbPriceEl.value = "";
-        lbPriceEl.placeholder = "e.g. 600";
-      } else if (isBarter) {
-        if (lbWantGradeEl.value === "Any / Cash Only") lbWantGradeEl.value = "Grade 8";
-        lbPriceLabelEl.textContent = "Price / Top-Up (KES)";
-        lbPriceEl.disabled = true;
-        lbPriceEl.required = false;
-        lbPriceEl.min = "0";
-        lbPriceEl.value = "0";
-        lbPriceEl.placeholder = "0";
-      } else {
-        if (lbWantGradeEl.value === "Any / Cash Only") lbWantGradeEl.value = "Grade 8";
-        lbPriceLabelEl.textContent = "Top-Up Amount (KES)";
-        lbPriceEl.disabled = false;
-        lbPriceEl.required = false;
-        lbPriceEl.min = "0";
-        lbPriceEl.placeholder = "e.g. 200";
+      } else if (lbWantGradeEl.value === "Any / Cash Only") {
+        lbWantGradeEl.value = "Grade 8";
       }
-      populateSubjectSelect(lbWantSubjectEl, lbWantGradeEl.value, true);
+      lbBookRowsEl.querySelectorAll("[data-book-row]").forEach(syncBookRowUI);
+      updateBookRowsMeta();
     }
 
     function syncListingSubjectSelects() {
-      populateSubjectSelect(lbHaveSubjectEl, lbHaveGradeEl.value, false);
       syncTradeModeUI();
     }
 
-    lbHaveGradeEl.addEventListener("change", () => populateSubjectSelect(lbHaveSubjectEl, lbHaveGradeEl.value, false));
+    lbBookRowsEl.addEventListener("click", event => {
+      const removeBtn = event.target.closest("[data-row-remove]");
+      if (!removeBtn) return;
+      const rows = lbBookRowsEl.querySelectorAll("[data-book-row]");
+      if (rows.length <= 1) return;
+      removeBtn.closest("[data-book-row]").remove();
+      updateBookRowsMeta();
+    });
+
+    document.getElementById("lbAddBookBtn").addEventListener("click", () => {
+      const row = addBookRow();
+      row.querySelector("[data-field='haveSubject']").focus();
+    });
+
+    lbHaveGradeEl.addEventListener("change", () => {
+      lbBookRowsEl.querySelectorAll("[data-book-row]").forEach(row => {
+        populateSubjectSelect(row.querySelector("[data-field='haveSubject']"), lbHaveGradeEl.value, false);
+      });
+    });
     lbTradeModeEl.addEventListener("change", syncTradeModeUI);
     lbWantGradeEl.addEventListener("change", () => {
       if (lbWantGradeEl.value === "Any / Cash Only" && lbTradeModeEl.value !== "SELL") {
@@ -1715,11 +1796,15 @@
         syncTradeModeUI();
         return;
       }
-      populateSubjectSelect(lbWantSubjectEl, lbWantGradeEl.value, true);
+      lbBookRowsEl.querySelectorAll("[data-book-row]").forEach(row => {
+        populateSubjectSelect(row.querySelector("[data-field='wantSubject']"), lbWantGradeEl.value, true);
+      });
     });
+
+    resetBookRows([{}]);
     syncListingSubjectSelects();
 
-    // Create Listing -> Firestore `listings`
+    // Create Listing(s) -> Firestore `listings` (supports single or multi-book batch)
     document.getElementById("listBookForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const status = document.getElementById("lbPublishStatus");
@@ -1735,54 +1820,109 @@
         openAuthModal("login");
         return;
       }
+
       const tradeMode = lbTradeModeEl.value;
       const isSellOnly = tradeMode === "SELL";
-      const priceValue = tradeMode === "BARTER" ? 0 : (Number(lbPriceEl.value) || 0);
-      if (isSellOnly && priceValue <= 0) {
-        status.textContent = "Enter an asking price in KES for Sell Only listings.";
-        status.style.color = "var(--danger)";
-        status.classList.remove("hidden");
-        lbPriceEl.focus();
-        return;
+      const county = document.getElementById("lbCounty").value;
+      const town = document.getElementById("lbTown").value.trim();
+      const haveGrade = lbHaveGradeEl.value;
+      const wantGrade = isSellOnly ? "Any / Cash Only" : lbWantGradeEl.value;
+      const condition = document.getElementById("lbCondition").value;
+      const notes = document.getElementById("lbNotes").value.trim();
+      const ownerName = currentUser.displayName || currentUser.email?.split("@")[0] || "Parent";
+
+      const rowEls = Array.from(lbBookRowsEl.querySelectorAll("[data-book-row]"));
+      const entries = [];
+      for (let i = 0; i < rowEls.length; i++) {
+        const row = rowEls[i];
+        const haveSubject = row.querySelector("[data-field='haveSubject']").value.trim();
+        const havePublisher = row.querySelector("[data-field='publisher']").value.trim();
+        const wantSubject = isSellOnly ? "" : row.querySelector("[data-field='wantSubject']").value.trim();
+        const priceEl = row.querySelector("[data-field='price']");
+        const price = tradeMode === "BARTER" ? 0 : (Number(priceEl.value) || 0);
+
+        if (!haveSubject || !havePublisher) {
+          status.textContent = `Book ${i + 1}: select a subject and enter the publisher.`;
+          status.style.color = "var(--danger)";
+          status.classList.remove("hidden");
+          return;
+        }
+        if (isSellOnly && price <= 0) {
+          status.textContent = `Book ${i + 1}: enter an asking price in KES for Sell Only listings.`;
+          status.style.color = "var(--danger)";
+          status.classList.remove("hidden");
+          priceEl.focus();
+          return;
+        }
+        entries.push({ haveSubject, havePublisher, wantSubject, price });
       }
-      const btn = document.getElementById("lbSubmitBtn");
-      btn.disabled = true;
-      btn.textContent = "Publishing...";
-      status.textContent = "Saving listing to Firestore...";
+
+      lbSubmitBtnEl.disabled = true;
+      lbSubmitBtnEl.textContent = entries.length > 1
+        ? `Publishing ${entries.length} books...`
+        : "Publishing...";
+      status.textContent = entries.length > 1
+        ? `Saving ${entries.length} listings to Firestore...`
+        : "Saving listing to Firestore...";
       status.style.color = "var(--muted)";
       status.classList.remove("hidden");
-      try {
-        await addDoc(collection(db, "listings"), {
+
+      const results = await Promise.allSettled(
+        entries.map(entry => addDoc(collection(db, "listings"), {
           ownerId: currentUser.uid,
-          ownerName: currentUser.displayName || currentUser.email?.split("@")[0] || "Parent",
-          county: document.getElementById("lbCounty").value,
-          town: document.getElementById("lbTown").value.trim(),
-          haveGrade: lbHaveGradeEl.value,
-          haveSubject: lbHaveSubjectEl.value.trim(),
-          havePublisher: document.getElementById("lbHavePublisher").value.trim(),
-          wantGrade: isSellOnly ? "Any / Cash Only" : lbWantGradeEl.value,
-          wantSubject: isSellOnly ? "" : lbWantSubjectEl.value.trim(),
-          condition: document.getElementById("lbCondition").value,
+          ownerName,
+          county,
+          town,
+          haveGrade,
+          haveSubject: entry.haveSubject,
+          havePublisher: entry.havePublisher,
+          wantGrade,
+          wantSubject: entry.wantSubject,
+          condition,
           tradeMode,
-          price: priceValue,
-          notes: document.getElementById("lbNotes").value.trim(),
+          price: entry.price,
+          notes,
           createdAt: serverTimestamp()
-        });
+        }))
+      );
+
+      const failedEntries = [];
+      let firstError = null;
+      results.forEach((result, idx) => {
+        if (result.status === "rejected") {
+          failedEntries.push({
+            haveSubject: entries[idx].haveSubject,
+            publisher: entries[idx].havePublisher,
+            wantSubject: entries[idx].wantSubject,
+            price: entries[idx].price
+          });
+          if (!firstError) firstError = result.reason;
+        }
+      });
+
+      const publishedCount = entries.length - failedEntries.length;
+      lbSubmitBtnEl.disabled = false;
+
+      if (failedEntries.length === 0) {
         e.target.reset();
+        resetBookRows([{}]);
         syncListingSubjectSelects();
         closeListDrawer();
-        showToast("Listing published to Firestore!");
+        showToast(publishedCount === 1
+          ? "Listing published to Firestore!"
+          : `${publishedCount} listings published to Firestore!`);
         document.getElementById("listings").scrollIntoView({ behavior: "smooth" });
-      } catch (err) {
-        console.error("Listing publish failed:", err);
-        const message = firestoreWriteError(err);
-        status.textContent = `${message} (${err.code || "unknown error"})`;
+      } else {
+        console.error("Listing batch publish failed:", firstError);
+        resetBookRows(failedEntries);
+        syncListingSubjectSelects();
+        const message = firestoreWriteError(firstError);
+        status.textContent = publishedCount > 0
+          ? `Published ${publishedCount} of ${entries.length}. ${failedEntries.length} remaining failed: ${message} (${firstError?.code || "unknown error"})`
+          : `${message} (${firstError?.code || "unknown error"})`;
         status.style.color = "var(--danger)";
         status.classList.remove("hidden");
-        showToast("Listing was not published", true);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Publish Listing →";
+        showToast(publishedCount > 0 ? `Published ${publishedCount}; ${failedEntries.length} failed` : "Listing was not published", true);
       }
     });
 
