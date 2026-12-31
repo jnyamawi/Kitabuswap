@@ -719,6 +719,7 @@
         <textarea id="lbNotes" rows="2" placeholder="Edition details, neatness, or preferred meetup spot" class="field-input"></textarea>
       </div>
 
+      <p id="lbPublishStatus" class="hidden text-xs leading-relaxed" role="status" aria-live="polite"></p>
       <button id="lbSubmitBtn" type="submit" class="btn-primary w-full py-3 mono text-[11px] uppercase tracking-[0.14em] mt-2">
         Publish Listing &rarr;
       </button>
@@ -830,7 +831,7 @@
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
     import {
-      getFirestore,
+      initializeFirestore,
       collection,
       doc,
       getDoc,
@@ -861,7 +862,9 @@
     try {
       const app = initializeApp(firebaseConfig);
       auth = getAuth(app);
-      db = getFirestore(app);
+      db = initializeFirestore(app, {
+        experimentalForceLongPolling: true
+      });
       googleProvider = new GoogleAuthProvider();
       googleProvider.setCustomParameters({ prompt: "select_account" });
     } catch (err) {
@@ -895,6 +898,22 @@
       toastEl.classList.add("show");
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2800);
+    }
+
+    function firestoreWriteError(err) {
+      if (err?.code === "permission-denied") {
+        return "Firestore denied this write. Publish the current firestore.rules in Firebase Console → Firestore Database → Rules, then sign in again.";
+      }
+      if (err?.code === "unauthenticated") {
+        return "Your session has expired. Sign in again, then retry publishing.";
+      }
+      if (err?.code === "unavailable" || err?.code === "network-request-failed") {
+        return "Firestore could not be reached. Check your internet connection and retry.";
+      }
+      if (err?.code === "failed-precondition") {
+        return "Firestore needs additional setup. Check the Firebase Console for the database or index error.";
+      }
+      return err?.message || "Could not publish listing. Check the browser console for details.";
     }
 
     function escapeHtml(value) {
@@ -1201,7 +1220,7 @@
           console.error("Firestore listings unavailable:", err.message);
           listings = [];
           listingLoadError = true;
-          dbStatus.textContent = "Firestore unavailable";
+          dbStatus.textContent = err.code === "permission-denied" ? "Firestore rules denied access" : "Firestore unavailable";
           renderListings();
         }
       );
@@ -1214,13 +1233,25 @@
     // Create Listing -> Firestore `listings`
     document.getElementById("listBookForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!currentUser || !db) {
+      const status = document.getElementById("lbPublishStatus");
+      status.classList.add("hidden");
+      status.textContent = "";
+      if (!db) {
+        status.textContent = "Firebase could not initialize. Check the Firebase configuration and reload the site.";
+        status.style.color = "var(--danger)";
+        status.classList.remove("hidden");
+        return;
+      }
+      if (!currentUser) {
         openAuthModal("login");
         return;
       }
       const btn = document.getElementById("lbSubmitBtn");
       btn.disabled = true;
       btn.textContent = "Publishing...";
+      status.textContent = "Saving listing to Firestore...";
+      status.style.color = "var(--muted)";
+      status.classList.remove("hidden");
       try {
         await addDoc(collection(db, "listings"), {
           ownerId: currentUser.uid,
@@ -1243,7 +1274,12 @@
         showToast("Listing published to Firestore!");
         document.getElementById("listings").scrollIntoView({ behavior: "smooth" });
       } catch (err) {
-        showToast(err.message || "Could not publish listing", true);
+        console.error("Listing publish failed:", err);
+        const message = firestoreWriteError(err);
+        status.textContent = `${message} (${err.code || "unknown error"})`;
+        status.style.color = "var(--danger)";
+        status.classList.remove("hidden");
+        showToast("Listing was not published", true);
       } finally {
         btn.disabled = false;
         btn.textContent = "Publish Listing →";
