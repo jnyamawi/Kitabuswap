@@ -83,6 +83,18 @@
     .btn-primary:hover { opacity: 0.9; }
     .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
 
+    .btn-admin {
+      background-color: var(--clay);
+      color: #ffffff;
+      border: 1px solid var(--clay);
+      transition: opacity 0.18s ease;
+      cursor: pointer;
+    }
+    html[data-theme="dark"] .btn-admin {
+      color: #141413;
+    }
+    .btn-admin:hover { opacity: 0.9; }
+
     .btn-ghost {
       background-color: transparent;
       color: var(--ink);
@@ -265,9 +277,9 @@
           <button
             id="headerAdminBtn"
             type="button"
-            class="btn-ghost mono text-[10px] sm:text-[11px] uppercase tracking-[0.12em] px-3 py-1.5 rounded-full hidden"
+            class="btn-admin mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.12em] px-3.5 py-1.5 rounded-full hidden"
           >
-            Admin
+            Admin<span class="hidden sm:inline"> Dashboard</span>
           </button>
           <button
             id="headerListBtn"
@@ -1026,7 +1038,9 @@
     };
     function closeAuthModal() {
       authModal.classList.remove("open");
-      document.body.style.overflow = "";
+      if (!adminDashboard.classList.contains("open")) {
+        document.body.style.overflow = "";
+      }
     }
 
     tabLoginBtn.addEventListener("click", () => switchAuthTab("login"));
@@ -1110,6 +1124,7 @@
     const adminAccessNoticeText = document.getElementById("adminAccessNoticeText");
     const retryAdminCheckBtn = document.getElementById("retryAdminCheckBtn");
     let activeAdminCheckId = 0;
+    let autoOpenedAdminForUid = null;
 
     function isOfflineError(err) {
       return !navigator.onLine
@@ -1138,7 +1153,10 @@
             isAdmin = data?.enabled === true;
             updateAdminControls();
             setAdminAccessNotice("");
-            if (!isAdmin) {
+            if (isAdmin && autoOpenedAdminForUid !== uid) {
+              autoOpenedAdminForUid = uid;
+              window.openAdminDashboard();
+            } else if (!isAdmin) {
               if (data) {
                 console.info(`admins/${uid} exists, but enabled is not boolean true (got ${typeof data.enabled}: ${String(data.enabled)}).`);
               } else {
@@ -1183,7 +1201,10 @@
         currentUser = user;
         isAdmin = false;
         setAdminAccessNotice("");
-        if (!user) closeAdminDashboard();
+        if (!user) {
+          autoOpenedAdminForUid = null;
+          closeAdminDashboard();
+        }
         updateHeaderAuth(user);
         updateAdminControls();
         if (user) saveUserProfile(user);
@@ -1696,6 +1717,7 @@
 
     window.openAdminDashboard = function () {
       closeMenu();
+      closeAuthModal();
       if (!currentUser || !isAdmin) {
         showToast("Sign in with an authorized admin account", true);
         return;
