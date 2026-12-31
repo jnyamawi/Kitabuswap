@@ -479,10 +479,6 @@
         <div class="lg:col-span-2">
           <select id="countyFilter" class="field-input mono text-xs">
             <option value="ALL">All Counties</option>
-            <option value="Mombasa">Mombasa</option>
-            <option value="Nairobi">Nairobi</option>
-            <option value="Nakuru">Nakuru</option>
-            <option value="Kisumu">Kisumu</option>
           </select>
         </div>
         <div class="lg:col-span-2">
@@ -685,12 +681,7 @@
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">County</label>
-          <select id="lbCounty" class="field-input">
-            <option value="Mombasa">Mombasa</option>
-            <option value="Nairobi">Nairobi</option>
-            <option value="Nakuru">Nakuru</option>
-            <option value="Kisumu">Kisumu</option>
-          </select>
+          <select id="lbCounty" class="field-input"></select>
         </div>
         <div>
           <label class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">Town / Estate</label>
@@ -1443,6 +1434,30 @@
       listingLoadError = true;
       renderListings();
     }
+
+    // All 47 Counties of Kenya (alphabetical)
+    const KENYA_COUNTIES = [
+      "Baringo", "Bomet", "Bungoma", "Busia", "Elgeyo-Marakwet",
+      "Embu", "Garissa", "Homa Bay", "Isiolo", "Kajiado",
+      "Kakamega", "Kericho", "Kiambu", "Kilifi", "Kirinyaga",
+      "Kisii", "Kisumu", "Kitui", "Kwale", "Laikipia",
+      "Lamu", "Machakos", "Makueni", "Mandera", "Marsabit",
+      "Meru", "Migori", "Mombasa", "Murang'a", "Nairobi",
+      "Nakuru", "Nandi", "Narok", "Nyamira", "Nyandarua",
+      "Nyeri", "Samburu", "Siaya", "Taita-Taveta", "Tana River",
+      "Tharaka-Nithi", "Trans Nzoia", "Turkana", "Uasin Gishu", "Vihiga",
+      "Wajir", "West Pokot"
+    ];
+
+    (function populateCounties() {
+      const optionsHtml = KENYA_COUNTIES
+        .map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`)
+        .join("");
+      countyFilter.innerHTML = `<option value="ALL">All Counties</option>${optionsHtml}`;
+      const lbCountyEl = document.getElementById("lbCounty");
+      lbCountyEl.innerHTML = optionsHtml;
+      lbCountyEl.value = "Mombasa";
+    })();
 
     // Kenya CBE (KICD) Learning Areas & Subjects by Level (PP1 – Grade 12)
     const CBE_SUBJECT_GROUPS = {
