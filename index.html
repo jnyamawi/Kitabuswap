@@ -1060,7 +1060,7 @@
       auth = getAuth(app);
       db = initializeFirestore(app, {
         experimentalForceLongPolling: true
-      }, "default");
+      });
       googleProvider = new GoogleAuthProvider();
       googleProvider.setCustomParameters({ prompt: "select_account" });
     } catch (err) {
@@ -2076,10 +2076,13 @@
       });
 
       listingCount.textContent = `${filtered.length} Listing${filtered.length === 1 ? "" : "s"}`;
-      document.getElementById("vizFooter").innerHTML = `
-        <span>Live Firestore listings</span>
-        <span style="color: var(--forest);">${listings.length} recorded</span>
-      `;
+      const vizFooter = document.getElementById("vizFooter");
+      if (vizFooter) {
+        vizFooter.innerHTML = `
+          <span>Live Firestore listings</span>
+          <span style="color: var(--forest);">${listings.length} recorded</span>
+        `;
+      }
 
       if (!filtered.length) {
         const message = listingLoadError
@@ -3040,10 +3043,11 @@
 
     // FIG. 01 · Live Firestore Listings Canvas
     const canvas = document.getElementById("barterCanvas");
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas?.getContext("2d");
     let animT = 0;
 
     function resizeCanvas() {
+      if (!canvas || !ctx) return;
       const rect = canvas.parentElement.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
       canvas.width = rect.width * dpr;
@@ -3052,6 +3056,7 @@
     }
 
     function drawViz() {
+      if (!canvas || !ctx) return;
       const w = canvas.clientWidth;
       const h = canvas.clientHeight;
       if (!w || !h) { requestAnimationFrame(drawViz); return; }
@@ -3115,6 +3120,7 @@
 
     window.addEventListener("resize", resizeCanvas);
     window.addEventListener("load", () => {
+      if (!canvas || !ctx) return;
       resizeCanvas();
       drawViz();
     });
