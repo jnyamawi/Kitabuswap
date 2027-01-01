@@ -626,15 +626,15 @@
         <div>
           <div class="mono text-[10px] uppercase tracking-[0.16em] muted mb-3">LEGAL</div>
           <ul class="space-y-2 text-sm">
-            <li><a href="#guides" class="hover:underline">Edition Policy</a></li>
-            <li><a href="#guides" class="hover:underline">Safe Meetups</a></li>
-            <li><a href="#guides" class="hover:underline">Privacy Notice</a></li>
+            <li><button type="button" data-footer-page="edition" class="hover:underline cursor-pointer">Edition Policy</button></li>
+            <li><button type="button" data-footer-page="safety" class="hover:underline cursor-pointer">Safe Meetups</button></li>
+            <li><button type="button" data-footer-page="privacy" class="hover:underline cursor-pointer">Privacy Notice</button></li>
           </ul>
         </div>
       </div>
 
       <div class="py-6 hairline-t mono text-[10px] uppercase tracking-[0.13em] muted flex flex-wrap items-center justify-between gap-3">
-        <span>&copy; 2026 KITABUSWAP &middot; KENYA CBE TEXTBOOK EXCHANGE</span>
+        <span>&copy; <span id="copyrightYear"></span> KITABUSWAP &middot; KENYA CBE TEXTBOOK EXCHANGE</span>
         <span>FIREBASE AUTH &amp; CLOUD FIRESTORE</span>
       </div>
     </footer>
@@ -1089,6 +1089,7 @@
     // Elements
     const toastEl = document.getElementById("toast");
     const dbStatus = document.getElementById("dbStatus");
+    document.getElementById("copyrightYear").textContent = new Date().getFullYear();
     const listingCount = document.getElementById("listingCount");
     const listingsGrid = document.getElementById("listingsGrid");
     const searchInput = document.getElementById("searchInput");
@@ -2781,6 +2782,7 @@
     window.openGuide = function (id) {
       const g = guides.find(item => item.id === id);
       if (!g) return;
+      document.getElementById("closeNoteReader").textContent = "← All Guides";
       const intro = Array.isArray(g.intro) ? g.intro : (g.intro ? [g.intro] : []);
       const sections = Array.isArray(g.sections) ? g.sections : [];
       document.getElementById("noteReaderMeta").textContent = `${g.category || "GUIDE"} · ${g.readTime || ""}`;
@@ -2798,6 +2800,92 @@
       noteReader.scrollTop = 0;
       document.body.style.overflow = "hidden";
     };
+
+    const FOOTER_INFO_PAGES = {
+      edition: {
+        category: "BOOK GUIDELINES",
+        title: "Edition Policy",
+        intro: "KitabuSwap is a parent-to-parent exchange. Listings are supplied by users; books are not independently inspected or certified by the platform before they are listed.",
+        sections: [
+          {
+            heading: "Check the school booklist",
+            paragraphs: ["Before agreeing to a swap or purchase, compare the grade, subject, publisher, and edition with your child’s current school booklist. Confirm that the book matches the required CBE curriculum."]
+          },
+          {
+            heading: "Inspect the book before completing the exchange",
+            paragraphs: ["At the handoff, check the cover, imprint, pages, and any workbook sections. Discuss markings, damage, or missing pages before exchanging books or paying a cash top-up."]
+          },
+          {
+            heading: "Agree on terms directly",
+            paragraphs: ["Confirm which books are included, their condition, and any agreed price or top-up in your proposal conversation. KitabuSwap does not set prices or guarantee a listing’s accuracy."]
+          }
+        ]
+      },
+      safety: {
+        category: "MEETUP SAFETY",
+        title: "Safe Meetups",
+        intro: "Arrange exchanges carefully and make your own decision about whether a listing and proposed handoff feel right for you.",
+        sections: [
+          {
+            heading: "Choose a public daytime location",
+            paragraphs: ["Meet during daylight in a busy public place such as a shopping centre, bookshop, or school gate. Consider bringing another adult and tell someone where you are going."]
+          },
+          {
+            heading: "Inspect before paying or swapping",
+            paragraphs: ["Check both books together and confirm the agreed condition and edition before handing over cash or completing a swap. KitabuSwap does not hold funds or provide transaction escrow."]
+          },
+          {
+            heading: "Share contact details thoughtfully",
+            paragraphs: ["Keep personal contact details out of public listing notes. Phone numbers entered in proposals are shared with the proposal participants; do not send money in advance to someone you have not met."]
+          }
+        ]
+      },
+      privacy: {
+        category: "PRIVACY",
+        title: "Privacy Notice",
+        intro: "KitabuSwap uses Firebase Authentication and Cloud Firestore to provide accounts, listings, proposals, and reviews.",
+        sections: [
+          {
+            heading: "Information stored",
+            paragraphs: ["Account profile information includes your display name and email. Listings are public and include the name shown on the listing and the book and location details you provide. Proposals include the sender’s name, phone number, message, and offer details."]
+          },
+          {
+            heading: "Who can see information",
+            paragraphs: ["Anyone can browse public listings and reviews. Proposal details are available to the people involved in the proposal and authorized administrators. Account profile records are restricted to the account holder and authorized administrators by the published Firestore rules."]
+          },
+          {
+            heading: "Managing your information",
+            paragraphs: ["You can remove your own listings and reviews while signed in. For questions or account-related privacy requests, contact hello@kitabuswap.co.ke. Avoid putting sensitive personal information in public listing notes or review comments."]
+          }
+        ]
+      }
+    };
+
+    window.openFooterPage = function (pageId) {
+      const page = FOOTER_INFO_PAGES[pageId];
+      if (!page) return;
+      document.getElementById("noteReaderMeta").textContent = page.category;
+      document.getElementById("closeNoteReader").textContent = "← Back to site";
+      document.getElementById("noteReaderBody").innerHTML = `
+        <div class="mono text-[11px] uppercase tracking-[0.14em] muted mb-3">KITABUSWAP · ${escapeHtml(page.category)}</div>
+        <h1 class="serif text-4xl sm:text-5xl leading-tight mb-6">${escapeHtml(page.title)}</h1>
+        <p class="text-lg leading-relaxed mb-5">${escapeHtml(page.intro)}</p>
+        ${page.sections.map(section => `
+          <hr />
+          <h2 class="serif text-3xl mb-3">${escapeHtml(section.heading)}</h2>
+          ${section.paragraphs.map(paragraph => `<p class="text-base leading-relaxed muted mb-4">${escapeHtml(paragraph)}</p>`).join("")}
+        `).join("")}
+      `;
+      noteReader.classList.add("open");
+      noteReader.setAttribute("aria-hidden", "false");
+      noteReader.scrollTop = 0;
+      document.body.style.overflow = "hidden";
+    };
+
+    document.querySelectorAll("[data-footer-page]").forEach(button => {
+      button.addEventListener("click", () => window.openFooterPage(button.dataset.footerPage));
+    });
+
     guidesList.addEventListener("click", event => {
       const button = event.target.closest("[data-guide-id]");
       if (button) window.openGuide(button.dataset.guideId);
