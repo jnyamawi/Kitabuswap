@@ -907,7 +907,56 @@
     </div>
   </div>
 
-  <!-- ==================== 6. FULL-SCREEN EDITORIAL READER ==================== -->
+  <!-- ==================== PARENT PROFILE & REVIEWS ==================== -->
+  <div id="userProfileModal" class="modal-wrap" role="dialog" aria-modal="true" aria-labelledby="profileName">
+    <section class="surface hairline w-full max-w-2xl max-h-[92vh] overflow-y-auto p-6 sm:p-8 relative">
+      <button id="closeUserProfile" type="button" class="btn-ghost mono text-[10px] uppercase tracking-[0.12em] px-2.5 py-1 rounded-full absolute top-5 right-5">Close &times;</button>
+      <div class="mono text-[10px] uppercase tracking-[0.15em] muted mb-1">Parent Profile</div>
+      <h2 id="profileName" class="serif text-3xl pr-20">Parent</h2>
+
+      <div class="surface hairline mt-5 p-4 flex flex-wrap items-center gap-x-4 gap-y-1">
+        <span id="profileAverage" class="serif text-3xl">0.0 / 5.0</span>
+        <span id="profileStars" class="text-xl tracking-[0.12em]" aria-label="0 out of 5 stars" style="color: var(--clay);"></span>
+        <span id="profileReviewCount" class="mono text-[10px] uppercase tracking-[0.1em] muted">0 reviews</span>
+      </div>
+
+      <div class="mt-6">
+        <div class="flex items-center justify-between gap-3 mb-2">
+          <h3 class="serif text-2xl">Reviews</h3>
+          <button id="retryProfileReviews" type="button" class="btn-ghost mono text-[9px] uppercase tracking-[0.1em] px-2.5 py-1 rounded-full hidden">Retry</button>
+        </div>
+        <p id="profileReviewsStatus" class="mono text-[10px] uppercase tracking-[0.1em] muted mb-3" role="status"></p>
+        <div id="profileReviewsList" class="space-y-3"></div>
+      </div>
+
+      <div id="profileReviewSignIn" class="hidden mt-6 pt-5 hairline-t flex items-center justify-between gap-3">
+        <span class="mono text-[10px] uppercase tracking-[0.1em] muted">Sign in to leave a review.</span>
+        <button id="profileSignInBtn" type="button" class="btn-ghost mono text-[9px] uppercase tracking-[0.1em] px-2.5 py-1 rounded-full">Sign In</button>
+      </div>
+      <form id="profileReviewForm" class="hidden mt-6 pt-5 hairline-t space-y-3">
+        <h3 class="serif text-2xl">Leave a review</h3>
+        <fieldset>
+          <legend class="mono text-[10px] uppercase tracking-[0.1em] muted mb-1">Your rating</legend>
+          <div id="reviewStarSelector" class="flex items-center gap-1" role="group" aria-label="Choose a rating from 1 to 5">
+            <button type="button" data-review-rating="1" aria-label="1 star" aria-pressed="false" class="text-3xl px-1 cursor-pointer" style="color: var(--clay);">☆</button>
+            <button type="button" data-review-rating="2" aria-label="2 stars" aria-pressed="false" class="text-3xl px-1 cursor-pointer" style="color: var(--clay);">☆</button>
+            <button type="button" data-review-rating="3" aria-label="3 stars" aria-pressed="false" class="text-3xl px-1 cursor-pointer" style="color: var(--clay);">☆</button>
+            <button type="button" data-review-rating="4" aria-label="4 stars" aria-pressed="false" class="text-3xl px-1 cursor-pointer" style="color: var(--clay);">☆</button>
+            <button type="button" data-review-rating="5" aria-label="5 stars" aria-pressed="false" class="text-3xl px-1 cursor-pointer" style="color: var(--clay);">☆</button>
+          </div>
+        </fieldset>
+        <div>
+          <label for="profileReviewComment" class="block mono text-[10px] uppercase tracking-[0.1em] muted mb-1">Written review</label>
+          <textarea id="profileReviewComment" class="field-input" rows="3" maxlength="400" required placeholder="Share your experience (up to 400 characters)"></textarea>
+          <div class="mono text-[9px] muted text-right mt-1"><span id="profileReviewCharCount">0</span> / 400</div>
+        </div>
+        <p id="profileReviewFormStatus" class="hidden text-xs leading-relaxed" role="status" aria-live="polite"></p>
+        <button id="profileReviewSubmit" type="submit" class="btn-primary w-full py-2.5 mono text-[10px] uppercase tracking-[0.12em]">Submit Review &rarr;</button>
+      </form>
+      <p id="profileReviewOwnNote" class="hidden mt-6 pt-5 hairline-t mono text-[10px] uppercase tracking-[0.1em] muted">You can’t review your own profile.</p>
+    </section>
+  </div>
+
   <div id="noteReader" class="note-reader" aria-hidden="true">
     <header class="sticky top-0 z-10 px-5 sm:px-8 py-4 hairline-b flex items-center justify-between gap-4 mono text-[11px] uppercase tracking-[0.12em]" style="background-color: var(--bg);">
       <button id="closeNoteReader" type="button" class="btn-ghost px-3.5 py-1.5 rounded-full">&larr; All Guides</button>
@@ -1023,6 +1072,10 @@
     let guides = [];
     let guidesLoadError = false;
     let activeListing = null;
+    let activeProfile = null;
+    let profileReviews = [];
+    let selectedReviewRating = 0;
+    let profileLoadRequest = 0;
     let receivedProposals = [];
     let sentProposals = [];
     let proposalsTab = "received";
@@ -2077,10 +2130,10 @@
             </div>
 
             <div class="pt-3 hairline-t flex items-center justify-between gap-2">
-              ${isOwner
-                ? `<button type="button" data-listing-action="delete" data-listing-id="${escapeHtml(item.id)}" class="mono text-[10px] uppercase tracking-[0.1em] px-2.5 py-1 hairline cursor-pointer" style="color: var(--danger);">Delete</button>`
-                : `<span class="mono text-[10px] uppercase muted truncate">${escapeHtml(item.ownerName || "Parent")}</span>`
-              }
+              <div class="flex min-w-0 items-center gap-2">
+                <button type="button" data-listing-action="profile" data-profile-user-id="${escapeHtml(item.ownerId)}" data-profile-user-name="${escapeHtml(item.ownerName || "Parent")}" data-listing-id="${escapeHtml(item.id)}" class="mono text-[10px] uppercase tracking-[0.08em] muted truncate underline-offset-2 hover:underline cursor-pointer">${escapeHtml(item.ownerName || "Parent")}</button>
+                ${isOwner ? `<button type="button" data-listing-action="delete" data-listing-id="${escapeHtml(item.id)}" class="mono text-[10px] uppercase tracking-[0.1em] px-2.5 py-1 hairline cursor-pointer shrink-0" style="color: var(--danger);">Delete</button>` : ""}
+              </div>
               ${actionBtn}
             </div>
           </article>
@@ -2088,11 +2141,228 @@
       }).join("");
     }
 
+    const userProfileModal = document.getElementById("userProfileModal");
+    const profileReviewsStatus = document.getElementById("profileReviewsStatus");
+    const profileReviewsList = document.getElementById("profileReviewsList");
+    const profileReviewForm = document.getElementById("profileReviewForm");
+    const profileReviewFormStatus = document.getElementById("profileReviewFormStatus");
+    const profileReviewComment = document.getElementById("profileReviewComment");
+
+    function reviewTimestampMs(review) {
+      if (review.createdAt?.toMillis) return review.createdAt.toMillis();
+      if (review.createdAt?.seconds) return review.createdAt.seconds * 1000;
+      return 0;
+    }
+
+    function renderProfileReviews() {
+      const count = profileReviews.length;
+      const average = count
+        ? profileReviews.reduce((sum, review) => sum + Number(review.rating || 0), 0) / count
+        : 0;
+      const filledStars = Math.round(average);
+      document.getElementById("profileAverage").textContent = `${average.toFixed(1)} / 5.0`;
+      document.getElementById("profileReviewCount").textContent = `${count} review${count === 1 ? "" : "s"}`;
+      const stars = `${"★".repeat(filledStars)}${"☆".repeat(5 - filledStars)}`;
+      const starsEl = document.getElementById("profileStars");
+      starsEl.textContent = stars;
+      starsEl.setAttribute("aria-label", `${average.toFixed(1)} out of 5 stars`);
+
+      if (!count) {
+        profileReviewsList.innerHTML = `<div class="p-4 hairline text-center mono text-[10px] uppercase tracking-[0.1em] muted">No reviews yet.</div>`;
+        return;
+      }
+
+      profileReviewsList.innerHTML = profileReviews.map(review => {
+        const rating = Math.max(1, Math.min(5, Number(review.rating) || 0));
+        const reviewStars = `${"★".repeat(rating)}${"☆".repeat(5 - rating)}`;
+        const date = review.createdAt?.toDate
+          ? review.createdAt.toDate().toLocaleDateString()
+          : "Just now";
+        return `
+          <article class="p-4 hairline">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="serif text-lg">${escapeHtml(review.reviewerName || "Parent")}</span>
+              <span class="mono text-sm tracking-[0.1em]" style="color:var(--clay)" aria-label="${rating} out of 5 stars">${reviewStars}</span>
+            </div>
+            <div class="mono text-[9px] uppercase tracking-[0.1em] muted mt-1">${escapeHtml(date)}</div>
+            <p class="text-sm leading-relaxed mt-3" style="white-space:pre-wrap">${escapeHtml(review.comment || "")}</p>
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function loadProfileReviews() {
+      if (!activeProfile) return false;
+      const requestedProfile = activeProfile.userId;
+      const requestId = ++profileLoadRequest;
+      profileReviewsStatus.textContent = "Loading reviews...";
+      profileReviewsList.innerHTML = "";
+      document.getElementById("retryProfileReviews").classList.add("hidden");
+      try {
+        if (!db) throw new Error("Firestore is not initialized.");
+        const reviewsQuery = query(
+          collection(db, "reviews"),
+          where("targetUserId", "==", requestedProfile)
+        );
+        const snapshot = await getDocs(reviewsQuery);
+        if (requestId !== profileLoadRequest || activeProfile?.userId !== requestedProfile) return false;
+        profileReviews = snapshot.docs
+          .map(reviewDoc => ({ id: reviewDoc.id, ...reviewDoc.data() }))
+          .sort((a, b) => reviewTimestampMs(b) - reviewTimestampMs(a));
+        profileReviewsStatus.textContent = "";
+        renderProfileReviews();
+        return true;
+      } catch (err) {
+        if (requestId !== profileLoadRequest || activeProfile?.userId !== requestedProfile) return false;
+        profileReviews = [];
+        renderProfileReviews();
+        profileReviewsList.innerHTML = `<div class="p-4 hairline text-center mono text-[10px] uppercase tracking-[0.1em] muted">Reviews could not be loaded.</div>`;
+        profileReviewsStatus.textContent = isOfflineError(err)
+          ? "Reviews are unavailable while Firestore is offline. Check your connection and retry."
+          : err?.code === "permission-denied"
+            ? "Could not load reviews. Verify that the current Firestore rules are published."
+            : "Could not load reviews. Check your connection and retry.";
+        document.getElementById("retryProfileReviews").classList.remove("hidden");
+        console.error("Profile reviews load failed:", err?.code || "unknown error", err?.message);
+        return false;
+      }
+    }
+
+    window.openUserProfile = function (userId, userName, listingId = "") {
+      if (!userId) return;
+      activeProfile = { userId, userName: userName || "Parent", listingId };
+      profileReviews = [];
+      selectedReviewRating = 0;
+      document.getElementById("profileName").textContent = activeProfile.userName;
+      document.getElementById("profileReviewOwnNote").classList.toggle("hidden", !currentUser || currentUser.uid !== userId);
+      document.getElementById("profileReviewSignIn").classList.toggle("hidden", Boolean(currentUser));
+      profileReviewForm.classList.toggle("hidden", !currentUser || currentUser.uid === userId);
+      profileReviewForm.reset();
+      profileReviewFormStatus.classList.add("hidden");
+      document.getElementById("profileReviewCharCount").textContent = "0";
+      document.querySelectorAll("#reviewStarSelector [data-review-rating]").forEach(button => {
+        button.textContent = "☆";
+        button.setAttribute("aria-pressed", "false");
+      });
+      renderProfileReviews();
+      userProfileModal.classList.add("open");
+      document.body.style.overflow = "hidden";
+      loadProfileReviews();
+    };
+
+    function closeUserProfile() {
+      userProfileModal.classList.remove("open");
+      document.body.style.overflow = "";
+      activeProfile = null;
+      profileLoadRequest++;
+    }
+
+    document.getElementById("closeUserProfile").addEventListener("click", closeUserProfile);
+    userProfileModal.addEventListener("click", event => {
+      if (event.target === userProfileModal) closeUserProfile();
+    });
+    document.getElementById("retryProfileReviews").addEventListener("click", loadProfileReviews);
+    document.getElementById("profileSignInBtn").addEventListener("click", () => {
+      closeUserProfile();
+      openAuthModal("login");
+    });
+
+    document.getElementById("reviewStarSelector").addEventListener("click", event => {
+      const button = event.target.closest("[data-review-rating]");
+      if (!button) return;
+      selectedReviewRating = Number(button.dataset.reviewRating);
+      document.querySelectorAll("#reviewStarSelector [data-review-rating]").forEach(star => {
+        const isSelected = Number(star.dataset.reviewRating) <= selectedReviewRating;
+        star.textContent = isSelected ? "★" : "☆";
+        star.setAttribute("aria-pressed", String(Number(star.dataset.reviewRating) === selectedReviewRating));
+      });
+    });
+
+    profileReviewComment.addEventListener("input", () => {
+      document.getElementById("profileReviewCharCount").textContent = profileReviewComment.value.length;
+    });
+
+    profileReviewForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const viewer = currentUser;
+      const target = activeProfile;
+      const comment = profileReviewComment.value.trim();
+      if (!viewer || !target) return;
+      if (viewer.uid === target.userId) {
+        profileReviewFormStatus.textContent = "You cannot review your own profile.";
+        profileReviewFormStatus.classList.remove("hidden");
+        return;
+      }
+      if (!selectedReviewRating) {
+        profileReviewFormStatus.textContent = "Choose a star rating from 1 to 5.";
+        profileReviewFormStatus.classList.remove("hidden");
+        return;
+      }
+      if (!comment || comment.length > 400) {
+        profileReviewFormStatus.textContent = "Enter a review between 1 and 400 characters.";
+        profileReviewFormStatus.classList.remove("hidden");
+        return;
+      }
+
+      const submitButton = document.getElementById("profileReviewSubmit");
+      submitButton.disabled = true;
+      profileReviewFormStatus.textContent = "Submitting review...";
+      profileReviewFormStatus.style.color = "var(--muted)";
+      profileReviewFormStatus.classList.remove("hidden");
+      try {
+        const review = {
+          targetUserId: target.userId,
+          reviewerId: viewer.uid,
+          reviewerName: viewer.displayName || viewer.email?.split("@")[0] || "Parent",
+          rating: selectedReviewRating,
+          comment,
+          createdAt: serverTimestamp()
+        };
+        if (target.listingId) review.listingId = target.listingId;
+        await addDoc(collection(db, "reviews"), review);
+        profileReviewForm.reset();
+        selectedReviewRating = 0;
+        document.getElementById("profileReviewCharCount").textContent = "0";
+        document.querySelectorAll("#reviewStarSelector [data-review-rating]").forEach(button => {
+          button.textContent = "☆";
+          button.setAttribute("aria-pressed", "false");
+        });
+        const refreshed = await loadProfileReviews();
+        if (refreshed) {
+          profileReviewFormStatus.classList.add("hidden");
+          showToast("Review submitted");
+        }
+        else {
+          profileReviewFormStatus.textContent = "Review submitted, but the list could not refresh. Use Retry to reload it.";
+          profileReviewFormStatus.style.color = "var(--danger)";
+          profileReviewFormStatus.classList.remove("hidden");
+          showToast("Review submitted; refresh failed", true);
+        }
+      } catch (err) {
+        console.error("Review submission failed:", err);
+        profileReviewFormStatus.textContent = isOfflineError(err)
+          ? "Could not submit while Firestore is offline. Check your connection and retry."
+          : err?.code === "permission-denied"
+            ? "Firestore denied this review. Publish the current firestore.rules and try again."
+            : `Could not submit review: ${err?.message || "Unknown error"}`;
+        profileReviewFormStatus.style.color = "var(--danger)";
+        profileReviewFormStatus.classList.remove("hidden");
+      } finally {
+        submitButton.disabled = false;
+      }
+    });
+
     listingsGrid.addEventListener("click", event => {
       const button = event.target.closest("[data-listing-action]");
       if (!button) return;
       if (button.dataset.listingAction === "delete") {
         window.deleteListing(event, button.dataset.listingId);
+      } else if (button.dataset.listingAction === "profile") {
+        window.openUserProfile(
+          button.dataset.profileUserId,
+          button.dataset.profileUserName,
+          button.dataset.listingId
+        );
       } else if (button.dataset.listingAction === "detail") {
         window.openDetail(button.dataset.listingId);
       } else if (button.dataset.listingAction === "proposals") {
@@ -2666,7 +2936,8 @@
     // Escape key closes active overlay
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        if (adminDashboard.classList.contains("open")) closeAdminDashboard();
+        if (userProfileModal.classList.contains("open")) closeUserProfile();
+        else if (adminDashboard.classList.contains("open")) closeAdminDashboard();
         else if (noteReader.classList.contains("open")) closeGuide();
         else if (detailModal.classList.contains("open")) closeDetail();
         else if (proposalsDrawer.classList.contains("open")) closeProposalsDrawer();

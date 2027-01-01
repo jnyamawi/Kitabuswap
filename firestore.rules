@@ -81,6 +81,32 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasAll([
+          'targetUserId', 'reviewerId', 'reviewerName', 'rating', 'comment', 'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'targetUserId', 'reviewerId', 'reviewerName', 'rating', 'comment', 'listingId', 'createdAt'
+        ])
+        && request.resource.data.targetUserId is string
+        && request.resource.data.targetUserId != request.auth.uid
+        && request.resource.data.reviewerId == request.auth.uid
+        && request.resource.data.reviewerName is string
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.comment is string
+        && request.resource.data.comment.size() > 0
+        && request.resource.data.comment.size() <= 400
+        && request.resource.data.createdAt == request.time
+        && (!('listingId' in request.resource.data) || request.resource.data.listingId is string);
+      allow update: if false;
+      allow delete: if isAdmin()
+        || (signedIn() && resource.data.reviewerId == request.auth.uid);
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
