@@ -1060,7 +1060,7 @@
       auth = getAuth(app);
       db = initializeFirestore(app, {
         experimentalForceLongPolling: true
-      }, "default");
+      }, "(default)");
       googleProvider = new GoogleAuthProvider();
       googleProvider.setCustomParameters({ prompt: "select_account" });
     } catch (err) {
